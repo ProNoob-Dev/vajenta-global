@@ -1,0 +1,1499 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Vajenta Global — Indian Export House</title>
+<meta name="description" content="Vajenta Global is a new, founder-led Indian export house for spices, basmati rice, textiles and handicrafts. Honest specs, sample approval, third-party lab reports, quotation within one business day." />
+<link rel="preload" as="image" href="assets/a0.webp" fetchpriority="high">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>
+/* Vajenta ambience — computed from real India time (Asia/Kolkata) before first paint.
+   IST is derived arithmetically (UTC+5:30) from a single timestamp, so the clock text,
+   the phase label and the globe lighting can never disagree, whatever the viewer's own
+   timezone or Intl quirks. Sets data-phase / data-season / data-festival on <html>; the
+   globe, CSS tints and particle layer read window.VG_AMB.
+   Preview overrides: ?festival=<id|none>, ?time=<dawn|morning|day|evening|night|HH:MM>.
+   Festival calendar: fixed feasts use month/day windows; lunar feasts use dated windows for 2026-2027 — extend FEST_DATED to update. */
+window.VG_computeAmbience = function(){
+  var q = new URLSearchParams(location.search);
+  var shifted = new Date(Date.now() + 19800000); /* now in IST, read back as UTC fields */
+  var parts = {hour:shifted.getUTCHours(), minute:shifted.getUTCMinutes(), day:shifted.getUTCDate(), month:shifted.getUTCMonth()+1, year:shifted.getUTCFullYear()};
+  var h = parts.hour + (parts.minute||0)/60;
+  var hh12 = parts.hour % 12; if(hh12===0) hh12 = 12;
+  var timeStr = hh12 + ':' + String(parts.minute).padStart(2,'0') + ' ' + (parts.hour < 12 ? 'AM' : 'PM');
+  var PHASES = {
+    dawn:    {label:'Golden morning', nf:0.25, tint:[1.00,0.93,0.80]},
+    morning: {label:'Morning',        nf:0.00, tint:[1.00,0.97,0.90]},
+    day:     {label:'Daytime',        nf:0.00, tint:[1.00,1.00,1.00]},
+    evening: {label:'Evening',        nf:0.45, tint:[1.00,0.87,0.72]},
+    night:   {label:'Night',          nf:1.00, tint:[0.62,0.72,0.96]}
+  };
+  function phaseFor(x){ if(x>=5&&x<7) return 'dawn'; if(x>=7&&x<11) return 'morning'; if(x>=11&&x<17) return 'day'; if(x>=17&&x<19.5) return 'evening'; return 'night'; }
+  var tOver = (q.get('time')||'').toLowerCase();
+  var phaseId;
+  if(PHASES[tOver]) phaseId = tOver;
+  else if(/^\d{1,2}(:\d{2})?$/.test(tOver)){ var tp = tOver.split(':'); phaseId = phaseFor((parseInt(tp[0],10)%24) + (tp[1]?parseInt(tp[1],10):0)/60); }
+  else phaseId = phaseFor(h);
+  var m = parts.month, dy = parts.day, yr = parts.year;
+  var season = (m===12||m<=2) ? 'winter' : (m<=5 ? 'summer' : (m<=9 ? 'monsoon' : 'autumn'));
+  var FEST_DEFS = {
+    christmas:{name:'Merry Christmas', fx:'snow', icon:'star'},
+    newyear:{name:'Happy New Year', fx:'sparkle', icon:'spark'},
+    diwali:{name:'Diwali Greetings', fx:'glow', icon:'diya'},
+    holi:{name:'Happy Holi', fx:'dust', icon:'dots'},
+    eid:{name:'Eid Mubarak', fx:'sparkle', icon:'crescent'},
+    independence:{name:'Independence Day', fx:null, icon:'tri'},
+    republic:{name:'Republic Day', fx:null, icon:'tri'},
+    sankranti:{name:'Makar Sankranti · Pongal', fx:null, icon:'kite'},
+    ganesh:{name:'Ganesh Chaturthi', fx:'glow', icon:'flame'},
+    navratri:{name:'Navratri · Dussehra', fx:'glow', icon:'flame'},
+    onam:{name:'Onam Greetings', fx:null, icon:'petal'},
+    rakhi:{name:'Raksha Bandhan', fx:null, icon:'rakhi'}
+  };
+  /* Recurring windows: [id, startMonth, startDay, endMonth, endDay] */
+  var FEST_REC = [
+    ['christmas',12,15,12,27],['newyear',12,30,1,2],['republic',1,25,1,27],
+    ['sankranti',1,13,1,15],['independence',8,14,8,16]
+  ];
+  /* Dated windows (lunar / shifting feasts), 2026-2027: [id, from, to] ISO dates, IST */
+  var FEST_DATED = [
+    ['holi','2026-03-02','2026-03-05'],['holi','2027-03-21','2027-03-24'],
+    ['eid','2026-03-19','2026-03-22'],['eid','2026-05-26','2026-05-29'],
+    ['eid','2027-03-09','2027-03-12'],['eid','2027-05-15','2027-05-18'],
+    ['rakhi','2026-08-27','2026-08-29'],['rakhi','2027-08-15','2027-08-17'],
+    ['onam','2026-08-24','2026-09-02'],['onam','2027-09-12','2027-09-17'],
+    ['ganesh','2026-09-13','2026-09-20'],['ganesh','2027-09-02','2027-09-09'],
+    ['navratri','2026-10-11','2026-10-21'],['navratri','2027-09-30','2027-10-10'],
+    ['diwali','2026-10-18','2026-10-23'],['diwali','2027-11-05','2027-11-10']
+  ];
+  var iso = yr + '-' + String(m).padStart(2,'0') + '-' + String(dy).padStart(2,'0');
+  var festId = null;
+  for(var i=0;i<FEST_DATED.length;i++){ if(iso>=FEST_DATED[i][1] && iso<=FEST_DATED[i][2]){ festId=FEST_DATED[i][0]; break; } }
+  if(!festId){
+    for(var j=0;j<FEST_REC.length;j++){
+      var r=FEST_REC[j], sm=r[1], sd=r[2], em=r[3], ed=r[4];
+      var inWin = (sm===em) ? (m===sm && dy>=sd && dy<=ed)
+        : ((m===sm && dy>=sd) || (m===em && dy<=ed));
+      if(inWin){ festId=r[0]; break; }
+    }
+  }
+  var fOver = (q.get('festival')||'').toLowerCase();
+  if(fOver==='none') festId=null;
+  else if(FEST_DEFS[fOver]) festId=fOver;
+  var fest = festId ? {id:festId, name:FEST_DEFS[festId].name, fx:FEST_DEFS[festId].fx, icon:FEST_DEFS[festId].icon} : null;
+  var fx = fest && fest.fx ? fest.fx : (season==='winter' ? 'snow' : null);
+  var amb = {
+    phase: phaseId, phaseLabel: PHASES[phaseId].label,
+    nightFactor: PHASES[phaseId].nf, tint: PHASES[phaseId].tint,
+    season: season, festival: fest, fx: fx,
+    istHour: parts.hour, istMinute: parts.minute, timeStr: timeStr
+  };
+  var root = document.documentElement;
+  root.dataset.phase = amb.phase; root.dataset.season = amb.season;
+  if(fest) root.dataset.festival = fest.id; else delete root.dataset.festival;
+  window.VG_AMB = amb;
+  return amb;
+};
+window.VG_computeAmbience();
+</script>
+<style>
+:root{
+  --bg:#f6f4ef; --bg2:#efece4; --surface:#ffffff; --surface2:#faf8f3;
+  --ink:#14201d; --ink2:#3d4a46; --muted:#6b7a75;
+  --line:#ddd8cb; --line2:#cbc4b2;
+  --brand:#0e3b33; --brand2:#145246; --gold:#b8862b; --gold2:#d9a441;
+  --gold-soft:#f3e8cf; --teal-soft:#dcebe6;
+  --wa:#1faa55; --wa-dark:#128c4a;
+  --shadow:0 10px 24px rgba(20,32,29,.07), 0 1px 4px rgba(20,32,29,.05);
+  --radius:12px;
+  --bottom-padding:0px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0d1513; --bg2:#111c19; --surface:#16221e; --surface2:#1a2823;
+    --ink:#eef2ec; --ink2:#c3cec7; --muted:#8fa198;
+    --line:#2a3a34; --line2:#3a4f47;
+    --brand:#0e3b33; --brand2:#17604f; --gold:#d9a441; --gold2:#e8bc62;
+    --gold-soft:#2e2a1c; --teal-soft:#1d332c;
+    --shadow:0 10px 24px rgba(0,0,0,.30), 0 1px 4px rgba(0,0,0,.22);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+html,body{overflow-x:clip}
+body{margin:0;font-family:"DM Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+img{max-width:100%;display:block}
+a{color:inherit}
+button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]),textarea{ min-height:2.25rem; }
+h1,h2,h3{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.08;margin:0}
+.mono{font-family:"DM Mono",monospace}
+.wrap{width:min(1180px,100% - 2.5rem);margin-inline:auto}
+@media(max-width:560px){.wrap{width:calc(100% - 2rem)}}
+
+/* NAV */
+.nav{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px solid var(--line)}
+.nav-in{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.85rem 0}
+.logo{display:flex;align-items:center;gap:.7rem;text-decoration:none}
+.logo-mark{width:42px;height:42px;border-radius:10px;background:var(--brand);color:#f5d98a;display:grid;place-items:center;font-family:"DM Serif Display",serif;font-size:1.35rem;line-height:1;flex:none}
+.logo b{font-family:"DM Serif Display",serif;font-weight:400;font-size:1.28rem;letter-spacing:.06em;display:block;line-height:1}
+.logo span{font-size:.66rem;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.nav-links{display:flex;gap:1.4rem;align-items:center}
+.nav-links a{text-decoration:none;font-size:.92rem;font-weight:600;color:var(--ink2)}
+.nav-links a:hover{color:var(--brand2)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;border-radius:999px;padding:.72rem 1.25rem;font-weight:700;font-size:.94rem;text-decoration:none;border:1px solid transparent;cursor:pointer;transition:.18s}
+.btn-gold{background:var(--gold);color:#1d1605}
+.btn-gold:hover{background:var(--gold2)}
+.btn-dark{background:var(--brand);color:#fff}
+.btn-dark:hover{background:var(--brand2)}
+.btn-ghost{background:transparent;border-color:var(--line2);color:var(--ink)}
+.btn-wa{background:var(--wa);color:#fff}
+.btn-wa:hover{background:var(--wa-dark)}
+.btn-sm{padding:.55rem 1rem;font-size:.88rem}
+@media(max-width:820px){.nav-links a:not(.btn){display:none}.nav-links .btn{white-space:nowrap;padding:.55rem .95rem;font-size:.85rem}}
+
+/* HERO — 3D */
+.hero{position:relative;overflow:hidden;background:var(--brand);background-image:radial-gradient(900px 520px at 88% 18%,var(--hero-glow,rgba(255,255,255,.07)),transparent 60%);color:#f3efe3;perspective:1200px}
+.hero::before{content:"";position:absolute;inset:0;background-image:radial-gradient(1.5px 1.5px at 12% 22%,rgba(255,255,255,.75) 50%,transparent 51%),radial-gradient(1px 1px at 32% 68%,rgba(255,255,255,.5) 50%,transparent 51%),radial-gradient(1.5px 1.5px at 58% 14%,rgba(245,217,138,.8) 50%,transparent 51%),radial-gradient(1px 1px at 74% 82%,rgba(255,255,255,.55) 50%,transparent 51%),radial-gradient(1px 1px at 90% 40%,rgba(255,255,255,.6) 50%,transparent 51%),radial-gradient(1px 1px at 6% 84%,rgba(255,255,255,.45) 50%,transparent 51%);pointer-events:none}
+.hero-grid{display:grid;grid-template-columns:1.02fr .98fr;min-height:600px;position:relative;z-index:2}
+.hero-copy{padding:3.6rem 0 3.2rem;padding-right:2.5rem;display:flex;flex-direction:column;justify-content:center}
+.hero-copy .tag{display:inline-flex;align-items:center;gap:.5rem;align-self:flex-start;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);padding:.38rem .8rem;border-radius:999px;font-size:.78rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.hero-copy .tag i{width:8px;height:8px;border-radius:50%;background:#7ee2a8;display:block;animation:pulseDot 2s ease-in-out infinite}
+@keyframes pulseDot{0%,100%{box-shadow:0 0 0 0 rgba(126,226,168,.5)}50%{box-shadow:0 0 0 6px rgba(126,226,168,0)}}
+.hero h1{font-size:clamp(2.6rem,5.2vw,4.3rem);margin:1.1rem 0 1rem;text-shadow:0 4px 30px rgba(0,0,0,.25)}
+.hero h1 em{font-style:italic;color:var(--gold2)}
+.hero p.lead{font-size:1.12rem;color:#d9ddd2;max-width:34rem;margin:0 0 1.6rem}
+.hero-cta{display:flex;gap:.7rem;flex-wrap:wrap}
+.hero-cta .btn{box-shadow:0 12px 26px rgba(0,0,0,.28)}
+.hero-facts{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-top:2.2rem;border-top:1px solid rgba(255,255,255,.18);padding-top:1.2rem}
+.hero-facts div{border-left:1px solid rgba(255,255,255,.18);padding-left:1rem}
+.hero-facts div:first-child{border:0;padding-left:0}
+@media(max-width:560px){.hero-facts{grid-template-columns:1fr 1fr}.hero-facts div{border:0;padding-left:0}}
+@media(max-width:400px){.dt-af{display:none}.hero-copy .tag{font-size:.68rem}.ship-status{font-size:.68rem}}
+.hero-facts b{font-family:"DM Serif Display",serif;font-weight:400;font-size:1.35rem;display:block;line-height:1.1;color:#f5d98a}
+.hero-facts span{font-size:.78rem;color:#b9c2b4;letter-spacing:.04em}
+.hero-visual{position:relative;min-height:480px;display:flex;flex-direction:column;justify-content:center;padding:1.2rem 0 1.4rem}
+.globe-shell{position:relative;width:min(520px,100%);aspect-ratio:1/1;margin-inline:auto}
+#globe-wrap{position:absolute;inset:0;border-radius:50%;overflow:hidden;isolation:isolate;background:radial-gradient(circle at 38% 30%,#3d7ab5,#17548f 55%,#0d3a68 100%);box-shadow:0 0 55px rgba(64,190,160,.28),0 0 120px rgba(217,164,65,.13)}
+.globe-shade{position:absolute;inset:0;border-radius:50%;pointer-events:none;z-index:3;box-shadow:inset -34px -26px 70px rgba(2,24,32,.38),inset 16px 12px 46px rgba(255,255,255,.14),inset 0 0 0 1px rgba(245,217,138,.18)}
+#globeCanvas{position:absolute;inset:0;z-index:2;width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y;border-radius:50%;opacity:0;transition:opacity .9s ease}
+#globeCanvas:active{cursor:grabbing}
+/* First-paint earth: inlined in the HTML, fully opaque from the very first frame — no fetch, no JS gate.
+   It sits above the wrap's blue gradient (z-index 1) and below the canvas (z-index 2); the phase
+   tint and shade only wash it, never cover it. The live WebGL canvas crossfades in above it only
+   after the real texture has actually rendered several frames (JS adds .live then); the still fades out. */
+.globe-still{position:absolute;inset:0;z-index:1;width:100%;height:100%;display:block;object-fit:cover;border-radius:50%;opacity:1;pointer-events:none;transition:opacity .9s ease;background:transparent}
+.globe-shell.live #globeCanvas{opacity:1}
+.globe-shell.live .globe-still{opacity:0}
+.globe-failed #globeCanvas{display:none}
+.globe-shell.globe-failed .globe-still{opacity:1}
+.globe-ring{position:absolute;inset:-3.5%;border:1px dashed rgba(245,217,138,.35);border-radius:50%;animation:spinSlow 46s linear infinite;pointer-events:none}
+.globe-ring::before{content:"";position:absolute;top:9%;left:12%;width:9px;height:9px;border-radius:50%;background:var(--gold2);box-shadow:0 0 14px 4px rgba(217,164,65,.55)}
+@keyframes spinSlow{to{transform:rotate(360deg)}}
+.dest-tag{position:absolute;z-index:3;background:#0a2620;border:1px solid rgba(245,217,138,.45);color:#f3efe3;border-radius:999px;padding:.32rem .65rem;font-size:.7rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;white-space:nowrap;box-shadow:0 6px 14px rgba(0,0,0,.28);animation:tagFloat 5s ease-in-out infinite}
+.dest-tag i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#7ee2a8;margin-right:.35rem;vertical-align:1px}
+.dt-uae{top:16%;right:-2%;animation-delay:.2s}.dt-eu{top:4%;left:16%;animation-delay:1.1s}.dt-usa{bottom:24%;left:-4%;animation-delay:.6s}.dt-af{bottom:6%;left:30%;animation-delay:1.6s}.dt-sea{top:42%;right:-6%;animation-delay:.9s}.dt-in{top:47%;right:24%;background:var(--gold);color:#1d1605;border-color:#f5d98a;animation-delay:0s}
+@keyframes tagFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.globe-hint{text-align:center;font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;color:#9fb3a7;margin-top:.4rem;font-weight:700}
+.ship-status{text-align:center;font-family:"DM Mono",monospace;font-size:.76rem;letter-spacing:.05em;color:#f5d98a;margin-top:.3rem;min-height:1.2em}
+.ship-status b{display:inline-block;width:7px;height:7px;border-radius:50%;background:#7ee2a8;margin-right:.45rem;vertical-align:1px}
+.hero-badge{position:relative;z-index:4;margin:.6rem auto 0;background:#0a2620;border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:.85rem 1rem;max-width:21rem;box-shadow:0 10px 22px rgba(0,0,0,.30)}
+.hero-badge b{display:block;font-size:.92rem}
+.hero-badge span{font-size:.82rem;color:#c8cec2}
+/* Floating 3D export elements */
+.float-layer{position:absolute;inset:0;pointer-events:none;z-index:3;transform-style:preserve-3d}
+.float-el{position:absolute;will-change:transform;filter:drop-shadow(0 18px 18px rgba(0,0,0,.35))}
+.float-inner{animation:floatY 6s ease-in-out infinite}
+@keyframes floatY{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-13px) rotate(1.5deg)}}
+.cube3d{position:relative;transform-style:preserve-3d;transform:rotateX(-16deg) rotateY(28deg)}
+.cube3d .f{position:absolute;inset:0;border:1px solid rgba(0,0,0,.28);display:grid;place-items:center;font-family:"DM Mono",monospace;font-weight:700;letter-spacing:.12em;color:rgba(255,255,255,.92);overflow:hidden}
+.cube3d .f::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(0,0,0,.16) 0 3px,transparent 3px 12px)}
+.cont-teal{--w:104px;--h:42px;--d:42px;width:var(--w);height:var(--h)}
+.cont-gold{--w:84px;--h:34px;--d:34px;width:var(--w);height:var(--h)}
+.crate3d{--w:48px;--h:48px;--d:48px;width:var(--w);height:var(--h)}
+.cube3d .front{transform:translateZ(calc(var(--d)/2));font-size:.62rem}
+.cube3d .back{transform:rotateY(180deg) translateZ(calc(var(--d)/2))}
+.cube3d .right{width:var(--d);left:calc((var(--w) - var(--d))/2);transform:rotateY(90deg) translateZ(calc(var(--w)/2))}
+.cube3d .left{width:var(--d);left:calc((var(--w) - var(--d))/2);transform:rotateY(-90deg) translateZ(calc(var(--w)/2))}
+.cube3d .top{height:var(--d);top:calc((var(--h) - var(--d))/2);transform:rotateX(90deg) translateZ(calc(var(--h)/2))}
+.cube3d .bottom{height:var(--d);top:calc((var(--h) - var(--d))/2);transform:rotateX(-90deg) translateZ(calc(var(--h)/2))}
+.cont-teal .f{background:#14665a}.cont-gold .f{background:#b8862b}.crate3d .f{background:#8a5a2b;background-image:repeating-linear-gradient(45deg,rgba(0,0,0,.14) 0 6px,transparent 6px 12px)}
+.glass-chip{display:flex;align-items:center;gap:.55rem;background:#0a2620;border:1px solid rgba(245,217,138,.38);border-radius:8px;padding:.55rem .75rem;color:#fff;font-size:.78rem;font-weight:800;letter-spacing:.05em;box-shadow:0 10px 20px rgba(0,0,0,.28)}
+.glass-chip svg{flex:none}
+.fl-ship{top:2.5%;left:2.5%}.fl-plane{top:5%;right:2%}.fl-c1{bottom:19%;right:4%}.fl-c2{top:6.5%;left:45%}.fl-crate{top:59%;left:46.5%}
+@media(max-width:900px){.hero-grid{grid-template-columns:1fr;min-height:0}.hero-copy{padding:2.1rem 0 .2rem;padding-right:0}.hero-visual{min-height:0;padding:.2rem 0 1.5rem}.globe-shell{width:min(440px,96vw)}.float-layer{display:none}.dest-tag{font-size:.6rem;padding:.26rem .5rem}.dt-sea{right:0}.dt-usa{display:none}.dt-eu{left:8%}.dt-uae{right:0}.hero-badge{max-width:none}}
+@media(max-width:560px){.hero h1{font-size:2.3rem;line-height:1.14;margin:.9rem 0 .8rem}.hero p.lead{font-size:1rem;margin-bottom:1.25rem}.hero-facts{margin-top:1.5rem;padding-top:1rem;gap:.85rem}.globe-hint{font-size:.66rem;margin-top:.55rem}.ship-status{font-size:.7rem}}
+/* ---- Ambience: IST light, seasons, festivals (set via data-* on <html> before paint) ---- */
+#fxCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.hero::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:var(--fest-wash,radial-gradient(700px 420px at 85% 0%,var(--season-wash,transparent),transparent 65%))}
+/* Per-festival hero wash — soft, premium colour fields that make each feast read at a glance */
+[data-festival="christmas"]{--fest-wash:radial-gradient(720px 430px at 85% 0%,rgba(255,214,140,.17),transparent 65%),radial-gradient(620px 400px at 6% 102%,rgba(120,180,255,.13),transparent 62%)}
+[data-festival="diwali"]{--fest-wash:radial-gradient(780px 470px at 50% 110%,rgba(255,150,50,.24),transparent 62%),radial-gradient(520px 330px at 88% 0%,rgba(255,190,90,.13),transparent 60%)}
+[data-festival="ganesh"]{--fest-wash:radial-gradient(760px 450px at 50% 110%,rgba(255,160,60,.20),transparent 62%),radial-gradient(500px 320px at 88% 0%,rgba(255,190,90,.11),transparent 60%)}
+[data-festival="navratri"]{--fest-wash:radial-gradient(760px 450px at 50% 110%,rgba(255,130,50,.20),transparent 62%),radial-gradient(500px 320px at 10% 0%,rgba(232,106,58,.12),transparent 60%)}
+[data-festival="holi"]{--fest-wash:radial-gradient(540px 350px at 10% 6%,rgba(232,106,146,.15),transparent 60%),radial-gradient(540px 350px at 90% 20%,rgba(127,201,107,.13),transparent 60%),radial-gradient(560px 390px at 55% 106%,rgba(106,168,232,.13),transparent 62%)}
+[data-festival="eid"]{--fest-wash:radial-gradient(660px 410px at 85% 0%,rgba(210,225,255,.16),transparent 62%),radial-gradient(520px 330px at 8% 102%,rgba(160,190,255,.09),transparent 60%)}
+[data-festival="newyear"]{--fest-wash:radial-gradient(720px 430px at 85% 0%,rgba(255,220,130,.19),transparent 62%),radial-gradient(540px 350px at 8% 92%,rgba(245,217,138,.11),transparent 60%)}
+[data-festival="independence"]{--fest-wash:radial-gradient(580px 350px at 6% 0%,rgba(243,156,44,.16),transparent 60%),radial-gradient(580px 350px at 94% 102%,rgba(46,158,91,.15),transparent 60%)}
+[data-festival="republic"]{--fest-wash:radial-gradient(580px 350px at 6% 0%,rgba(243,156,44,.16),transparent 60%),radial-gradient(580px 350px at 94% 102%,rgba(46,158,91,.15),transparent 60%)}
+[data-festival="onam"]{--fest-wash:radial-gradient(600px 380px at 85% 0%,rgba(242,193,78,.13),transparent 62%),radial-gradient(520px 340px at 8% 100%,rgba(127,201,107,.11),transparent 60%)}
+[data-festival="rakhi"]{--fest-wash:radial-gradient(620px 390px at 85% 0%,rgba(217,79,106,.13),transparent 62%)}
+[data-festival="sankranti"]{--fest-wash:radial-gradient(620px 390px at 85% 0%,rgba(127,201,107,.12),transparent 62%),radial-gradient(500px 320px at 10% 100%,rgba(242,193,78,.10),transparent 60%)}
+[data-season="winter"]{--hero-glow:rgba(150,195,255,.13);--season-wash:rgba(130,180,255,.10)}
+[data-season="summer"]{--hero-glow:rgba(255,205,110,.13);--season-wash:rgba(255,190,90,.08)}
+[data-season="monsoon"]{--hero-glow:rgba(70,220,180,.12);--season-wash:rgba(40,200,160,.09)}
+[data-season="autumn"]{--hero-glow:rgba(255,225,170,.09)}
+.globe-tint{position:absolute;inset:0;z-index:3;border-radius:50%;pointer-events:none;transition:background 1.2s ease,box-shadow 1.2s ease}
+[data-phase="dawn"] .globe-tint{background:radial-gradient(circle at 32% 28%,rgba(255,196,96,.34),rgba(255,150,70,.10) 55%,rgba(24,44,96,.10));box-shadow:inset -14px -8px 44px rgba(255,150,60,.28)}
+[data-phase="morning"] .globe-tint{background:radial-gradient(circle at 34% 28%,rgba(255,220,140,.20),transparent 60%);box-shadow:inset -10px -6px 36px rgba(255,190,90,.16)}
+[data-phase="day"] .globe-tint{background:radial-gradient(circle at 36% 28%,rgba(255,255,255,.10),transparent 55%)}
+[data-phase="evening"] .globe-tint{background:radial-gradient(circle at 72% 38%,rgba(255,122,40,.34),rgba(214,64,32,.12) 52%,rgba(30,30,90,.12));box-shadow:inset 20px -6px 46px rgba(255,110,30,.42),inset -12px 8px 30px rgba(40,40,110,.18)}
+[data-phase="night"] .globe-tint{background:radial-gradient(circle at 36% 28%,rgba(90,130,220,.16),rgba(13,38,110,.30) 62%,rgba(7,20,66,.38));box-shadow:inset -18px -12px 52px rgba(24,64,180,.35),inset 10px 8px 34px rgba(140,180,255,.10)}
+/* Festival accents */
+.globe-ring{transition:border-color .8s ease}
+[data-festival="christmas"]{--fest:#e8bc62}[data-festival="newyear"]{--fest:#f5d98a}[data-festival="diwali"]{--fest:#ffb347}
+[data-festival="holi"]{--fest:#e86a92}[data-festival="eid"]{--fest:#cfd8dc}[data-festival="independence"]{--fest:#f0a13a}
+[data-festival="republic"]{--fest:#f0a13a}[data-festival="sankranti"]{--fest:#7fc96b}[data-festival="ganesh"]{--fest:#f2a541}
+[data-festival="navratri"]{--fest:#e86a3a}[data-festival="onam"]{--fest:#f2c14e}[data-festival="rakhi"]{--fest:#d94f6a}
+[data-festival] .globe-ring{border-color:var(--fest)}
+/* String-lights band — real glowing bulbs on a wire, sized to read clearly in a screenshot.
+   Bulb colours come from --bulb1/2/3 so each feast gets its own palette. */
+.fest-lights{display:none;position:absolute;top:0;left:0;right:0;height:40px;z-index:2;pointer-events:none;--bulb1:#ffd98a;--bulb2:#ff8a70;--bulb3:#9fe8a8;
+background:
+radial-gradient(7px 7px at 20px 29px,var(--bulb1) 46%,rgba(255,217,138,.40) 60%,transparent 76%),
+radial-gradient(7px 7px at 66px 20px,var(--bulb2) 46%,rgba(255,180,140,.36) 60%,transparent 76%),
+radial-gradient(7px 7px at 112px 30px,var(--bulb3) 46%,rgba(190,240,180,.34) 60%,transparent 76%),
+radial-gradient(7px 7px at 158px 21px,var(--bulb1) 46%,rgba(255,217,138,.40) 60%,transparent 76%),
+linear-gradient(rgba(240,220,170,.30),rgba(240,220,170,.30));
+background-size:186px 40px,186px 40px,186px 40px,186px 40px,100% 1px;
+background-position:0 0,0 0,0 0,0 0,0 13px;
+background-repeat:repeat-x,repeat-x,repeat-x,repeat-x,no-repeat;
+opacity:.95;animation:festTwinkle 2.8s ease-in-out infinite}
+@keyframes festTwinkle{0%,100%{opacity:.95}50%{opacity:.62}}
+[data-festival="christmas"] .fest-lights,[data-festival="diwali"] .fest-lights,[data-festival="navratri"] .fest-lights,[data-festival="newyear"] .fest-lights{display:block}
+[data-festival="diwali"] .fest-lights,[data-festival="navratri"] .fest-lights{--bulb1:#ffc46b;--bulb2:#ff9a3d;--bulb3:#ffe9a8}
+[data-festival="newyear"] .fest-lights{--bulb1:#ffe9a8;--bulb2:#fff6d8;--bulb3:#f5d98a}
+.fest-tri{display:none;position:absolute;top:0;left:0;right:0;height:7px;z-index:2;box-shadow:0 3px 14px rgba(0,0,0,.28)}
+.fest-tri span{flex:1}
+.fest-tri .t1{background:#f39c2c}.fest-tri .t2{background:#f3efe3}.fest-tri .t3{background:#2e9e5b}
+[data-festival="independence"] .fest-tri,[data-festival="republic"] .fest-tri{display:flex}
+/* Eid crescent — a quiet silver-gold moon in the hero sky */
+.fest-crescent{display:none;position:absolute;top:58px;right:4.2%;z-index:2;pointer-events:none;color:#eef2fb;filter:drop-shadow(0 0 16px rgba(205,222,255,.55))}
+[data-festival="eid"] .fest-crescent{display:block}
+@media(max-width:900px){.fest-crescent{top:14px;right:12px}.fest-crescent svg{width:40px;height:40px}}
+/* Clock + festival chips */
+.globe-meta{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;margin-top:.55rem;position:relative;z-index:4}
+.ist-clock,.fest-chip{display:inline-flex;align-items:center;gap:.45rem;background:#0a2620;border:1px solid rgba(245,217,138,.38);border-radius:999px;padding:.38rem .8rem;font-family:"DM Mono",monospace;font-size:.74rem;letter-spacing:.04em;color:#e9e4d2;white-space:nowrap}
+.ist-clock svg{color:#f5d98a;flex:none}
+.ist-clock .ph{color:#9fb3a7}
+.fest-chip{border-color:var(--fest,#d9a441);color:#fff;font-family:"DM Sans",sans-serif;font-weight:700;font-size:.76rem;letter-spacing:.03em}
+.fest-chip[hidden]{display:none}
+.fest-chip .fest-ic{display:inline-flex;color:var(--fest,#d9a441)}
+.fest-chip .fest-ic svg{display:block}
+@media(max-width:400px){.ist-clock,.fest-chip{font-size:.66rem;padding:.32rem .6rem}}
+@media(prefers-reduced-motion:reduce){.fest-lights{animation:none}}
+/* Route ticker */
+.route-ticker{background:#081c17;color:#e9dfc2;overflow:hidden;border-top:1px solid rgba(245,217,138,.3);border-bottom:1px solid rgba(245,217,138,.3);position:relative;z-index:2}
+.ticker-track{display:flex;width:max-content;animation:tickerMove 30s linear infinite;padding:.62rem 0}
+.route-ticker:hover .ticker-track{animation-play-state:paused}
+.ticker-track span{display:inline-flex;align-items:center;gap:.6rem;padding:0 1.1rem;font-family:"DM Mono",monospace;font-size:.78rem;font-weight:500;letter-spacing:.06em;white-space:nowrap}
+.ticker-track span::after{content:"";width:6px;height:6px;background:var(--gold);transform:rotate(45deg);margin-left:1.1rem;flex:none}
+.ticker-track b{color:var(--gold2);font-weight:700}
+@keyframes tickerMove{to{transform:translateX(-50%)}}
+/* Scroll reveal */
+.reveal{opacity:0;transform:translateY(16px)}
+.reveal.in{opacity:1;transform:none;transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.2,1)}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}.float-inner,.dest-tag,.globe-ring,.hero-copy .tag i{animation:none!important}.ticker-track{animation-duration:90s}}
+
+/* SECTIONS */
+section{padding:4.2rem 0}
+.sec-head{max-width:44rem;margin-bottom:2rem}
+.sec-head .k{font-size:.78rem;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:.6rem}
+.sec-head h2{font-size:clamp(1.9rem,3.4vw,2.7rem);margin-bottom:.7rem}
+.sec-head p{color:var(--ink2);margin:0;font-size:1.02rem}
+.alt{background:var(--bg2)}
+
+/* ABOUT */
+.about-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:2.5rem;align-items:start}
+.about-grid p{color:var(--ink2);margin:0 0 1rem}
+.about-grid p strong{color:var(--ink)}
+.honest-box{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:1.4rem;box-shadow:var(--shadow)}
+.honest-box h3{font-size:1.25rem;margin-bottom:.8rem}
+.honest-box ul{margin:0;padding:0;list-style:none;display:grid;gap:.7rem}
+.honest-box li{display:flex;gap:.65rem;font-size:.95rem;color:var(--ink2)}
+.honest-box li::before{content:"✓";color:var(--brand2);font-weight:800;flex:none}
+@media(max-width:860px){.about-grid{grid-template-columns:1fr}}
+
+/* PRODUCTS — 5 Expand · 4 Scroll reveal · 7 Counters · 8 Floating labels */
+.prod-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem;perspective:1400px;align-items:start}
+.prod{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column;position:relative;transform-style:preserve-3d;will-change:transform;transition:box-shadow .35s ease,border-color .35s ease}
+.prod.is-expanded{border-color:var(--gold);box-shadow:0 18px 36px rgba(20,32,29,.12),0 2px 8px rgba(20,32,29,.06)}
+.prod::after{content:"";position:absolute;inset:0;background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.16),transparent 45%);opacity:0;transition:opacity .25s;pointer-events:none;z-index:3}
+.prod.tilting{transition:transform .08s ease-out;box-shadow:0 22px 38px rgba(20,32,29,.16),0 4px 10px rgba(20,32,29,.08)}
+.prod.tilting::after{opacity:1}
+.prod-img{height:240px;overflow:hidden;position:relative;flex:none}
+.prod-img img{width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.prod:hover .prod-img img{transform:scale(1.04)}
+.prod-img .chip{position:absolute;top:.9rem;left:.9rem;z-index:4;background:rgba(10,26,22,.88);color:#f5d98a;padding:.35rem .7rem;border-radius:999px;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;backdrop-filter:blur(6px)}
+/* 8 — Floating labels on photo */
+.float-tags{position:absolute;inset:0;z-index:3;pointer-events:none;transform-style:preserve-3d}
+.float-tag{position:absolute;display:inline-flex;align-items:center;gap:.35rem;background:rgba(10,32,27,.82);color:#fff;border:1px solid rgba(245,217,138,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:.38rem .62rem;border-radius:999px;font-size:.71rem;font-weight:700;letter-spacing:.02em;line-height:1;box-shadow:0 8px 18px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.14);transform:translateZ(34px);animation:floatTag 5.2s ease-in-out infinite;white-space:nowrap}
+.float-tag::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--gold2);flex:none;box-shadow:0 0 0 3px rgba(217,164,65,.22)}
+.float-tag--light{background:rgba(255,255,255,.88);color:#14201d;border-color:rgba(255,255,255,.9)}
+.float-tag--gold{background:var(--gold);color:#1d1605;border-color:#f5d98a}
+.float-tag--gold::before{background:#14201d;box-shadow:none}
+.ft-1{top:52px;right:12px;animation-delay:0s}
+.ft-2{bottom:14px;left:12px;animation-delay:-1.7s}
+.ft-3{bottom:14px;right:12px;animation-delay:-3.1s}
+@keyframes floatTag{0%,100%{transform:translateY(0) translateZ(34px)}50%{transform:translateY(-6px) translateZ(34px)}}
+.prod-body{padding:1.35rem 1.4rem 1.4rem;display:flex;flex-direction:column;flex:1}
+.prod-body h3{font-size:1.55rem;margin-bottom:.35rem}
+.prod-body>p{color:var(--ink2);font-size:.95rem;margin:0}
+.prod-meta{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.9rem}
+.prod-meta span{font-size:.76rem;font-weight:700;letter-spacing:.02em;border:1px solid var(--line);background:var(--surface2);color:var(--ink2);border-radius:999px;padding:.32rem .6rem}
+.prod-meta span b{color:var(--ink);font-weight:800}
+/* 5 — Expand toggle + expandable region */
+.prod-toggle{margin-top:1.05rem;width:100%;display:flex;align-items:center;justify-content:space-between;gap:1rem;background:var(--brand);color:#fff;border:0;border-radius:10px;padding:.78rem 1rem;font:inherit;font-weight:700;font-size:.92rem;cursor:pointer;text-align:left;transition:background .2s,transform .15s}
+.prod-toggle:hover{background:var(--brand2)}
+.prod-toggle:active{transform:scale(.99)}
+.prod-toggle:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
+.prod-toggle .toggle-label small{display:block;font-weight:500;font-size:.78rem;color:#c8cec2;margin-top:.1rem}
+.prod-toggle .chev{width:34px;height:34px;flex:none;border-radius:50%;background:rgba(255,255,255,.14);display:grid;place-items:center;transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+.prod-toggle .chev svg{transition:transform .45s}
+.prod.is-expanded .prod-toggle .chev{transform:rotate(180deg);background:var(--gold);color:#1d1605}
+.prod-details{display:grid;grid-template-rows:1fr;transition:grid-template-rows .55s cubic-bezier(.2,.7,.2,1),opacity .4s ease;opacity:1}
+.prod-details-inner{overflow:hidden;min-height:0}
+.prod.can-expand:not(.is-expanded) .prod-details{grid-template-rows:0fr;opacity:0}
+.prod.can-expand:not(.is-expanded) .prod-details-inner{visibility:hidden}
+.prod.is-expanded .prod-details-inner{visibility:visible}
+.spec{border-top:1px solid var(--line);margin-top:1.1rem}
+.spec-row{display:flex;justify-content:space-between;gap:1rem;padding:.58rem 0;border-bottom:1px solid var(--line);font-size:.88rem;align-items:baseline}
+.spec-row span:first-child{color:var(--muted);font-weight:600;flex:none}
+.spec-row span:last-child{text-align:right;font-weight:600}
+.spec-row .count-num{font-variant-numeric:tabular-nums;color:var(--brand2);font-weight:800}
+@media(prefers-color-scheme:dark){.spec-row .count-num{color:var(--gold2)}}
+.prod-varieties{margin-top:1rem;background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:.9rem 1rem}
+.prod-varieties h4{margin:0 0 .45rem;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.prod-varieties p{margin:0;color:var(--ink2);font-size:.88rem;line-height:1.55}
+.prod-foot{display:flex;gap:.6rem;margin-top:1.1rem;flex-wrap:wrap;align-items:center}
+.prod-foot .note{font-size:.8rem;color:var(--muted);flex:1;min-width:140px}
+/* 4 — Scroll reveal: photo first, then text, staggered */
+.reveal .prod-img{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.reveal .prod-body{opacity:0;transform:translateY(14px);transition:opacity .6s ease .16s,transform .7s cubic-bezier(.2,.7,.2,1) .16s}
+.reveal.in .prod-img,.reveal.in .prod-body{opacity:1;transform:none}
+@media(max-width:860px){.prod-grid{grid-template-columns:1fr}.prod-img{height:230px}}
+@media(max-width:400px){.ft-3{display:none}.float-tag{font-size:.68rem;padding:.34rem .55rem}}
+@media(prefers-reduced-motion:reduce){.float-tag{animation:none}.prod-img img{transition:none}.prod:hover .prod-img img{transform:none}.prod-details{transition:none}.reveal .prod-img,.reveal .prod-body{opacity:1;transform:none;transition:none}.prod-toggle .chev,.prod-toggle .chev svg{transition:none}}
+
+/* PROCESS */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:1.3rem}
+.step .n{font-family:"DM Mono",monospace;font-size:.8rem;color:var(--gold);font-weight:700;letter-spacing:.1em}
+.step h3{font-size:1.22rem;margin:.55rem 0 .45rem;font-family:"DM Sans",sans-serif;font-weight:700}
+.step p{margin:0;color:var(--ink2);font-size:.93rem}
+.quality-band{margin-top:1.4rem;display:grid;grid-template-columns:.9fr 1.1fr;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow)}
+.quality-band img{width:100%;height:100%;object-fit:cover;min-height:260px}
+.quality-band div{padding:1.6rem}
+.quality-band h3{font-size:1.5rem;margin-bottom:.6rem}
+.quality-band p{color:var(--ink2);margin:0 0 .8rem;font-size:.97rem}
+@media(max-width:860px){.steps{grid-template-columns:1fr 1fr}.quality-band{grid-template-columns:1fr}}
+@media(max-width:560px){.steps{grid-template-columns:1fr}}
+
+/* MARKETS + WHY */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1.6rem;box-shadow:var(--shadow)}
+.panel h3{font-size:1.5rem;margin-bottom:.6rem}
+.panel p{color:var(--ink2);margin:0 0 1rem;font-size:.96rem}
+.market-list{display:flex;flex-wrap:wrap;gap:.55rem}
+.market-list span{border:1px solid var(--line2);background:var(--surface2);border-radius:999px;padding:.5rem .9rem;font-weight:700;font-size:.88rem}
+.why-list{list-style:none;margin:0;padding:0;display:grid;gap:1rem}
+.why-list li{display:flex;gap:.8rem}
+.why-list .ic{width:40px;height:40px;flex:none;border-radius:10px;background:var(--teal-soft);color:var(--brand2);display:grid;place-items:center}
+.why-list b{display:block;font-size:.98rem}
+.why-list p{margin:0;font-size:.9rem}
+@media(max-width:860px){.two-col{grid-template-columns:1fr}}
+
+/* REGISTRATIONS */
+.reg-table{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+.reg-row{display:grid;grid-template-columns:1.2fr 2fr auto;gap:1rem;align-items:center;padding:1.05rem 1.3rem;border-bottom:1px solid var(--line)}
+.reg-row:last-child{border-bottom:0}
+.reg-row b{font-size:1rem}
+.reg-row p{margin:0;color:var(--ink2);font-size:.92rem}
+.status{font-size:.76rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:.42rem .75rem;border-radius:999px;white-space:nowrap}
+.st-progress{background:#fdf0d3;color:#8a5b00}
+.st-planned{background:var(--teal-soft);color:var(--brand2)}
+@media(prefers-color-scheme:dark){.st-progress{background:#3a2f14;color:#f0c569}}
+.reg-note{margin-top:.9rem;color:var(--muted);font-size:.9rem}
+@media(max-width:700px){.reg-row{grid-template-columns:1fr;gap:.35rem}.status{justify-self:start}}
+
+/* ENQUIRY */
+.enquiry{background:var(--brand);color:#f3efe3;border-radius:18px;padding:2.4rem;display:grid;grid-template-columns:.9fr 1.1fr;gap:2.2rem}
+.enquiry h2{font-size:clamp(1.9rem,3vw,2.5rem);margin-bottom:.8rem}
+.enquiry p{color:#cfd6c8;margin:0 0 1rem}
+.enquiry .steps-mini{list-style:none;margin:1.2rem 0 0;padding:0;display:grid;gap:.8rem}
+.enquiry .steps-mini li{display:flex;gap:.7rem;font-size:.95rem;color:#e6e9dd}
+.enquiry .steps-mini b{background:var(--gold);color:#1d1605;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:.82rem;flex:none}
+.form{background:var(--surface);color:var(--ink);border-radius:12px;padding:1.4rem}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:.9rem}
+.field{display:grid;gap:.35rem}
+.field.full{grid-column:1/-1}
+.field label{font-size:.82rem;font-weight:700;letter-spacing:.03em}
+.field input,.field select,.field textarea{width:100%;border:1px solid var(--line2);border-radius:11px;background:var(--surface2);color:var(--ink);padding:.65rem .8rem;font:inherit;font-size:.95rem}
+.field textarea{min-height:84px;resize:vertical}
+.form-actions{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1rem}
+.form-note{font-size:.82rem;color:var(--muted);margin:.8rem 0 0}
+.form-status{margin-top:1rem;border-radius:10px;padding:.95rem 1rem;font-size:.92rem;line-height:1.5;display:none}
+.form-status.show{display:block}
+.form-status.success{background:#e6f4ea;color:#14532d;border:1px solid #a7d7b5}
+.form-status.error{background:#fdf0e6;color:#7c2d12;border:1px solid #f0c9a6}
+.form-status strong{display:block;margin-bottom:.2rem}
+.form-status a{font-weight:700;text-decoration:underline}
+.btn[disabled]{opacity:.65;cursor:wait}
+@media(max-width:900px){.enquiry{grid-template-columns:1fr;padding:1.5rem}.form-grid{grid-template-columns:1fr}}
+
+/* FOOTER */
+footer{border-top:1px solid var(--line);padding:2.6rem 0 2rem;background:var(--bg2)}
+.foot-grid{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:2rem}
+footer h4{margin:0 0 .7rem;font-size:.85rem;letter-spacing:.14em;text-transform:uppercase}
+footer p,footer a{color:var(--ink2);font-size:.93rem}
+footer ul{list-style:none;margin:0;padding:0;display:grid;gap:.45rem}
+footer a{text-decoration:none}
+footer a:hover{text-decoration:underline}
+.foot-bottom{margin-top:2rem;padding-top:1.2rem;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;color:var(--muted);font-size:.85rem}
+@media(max-width:800px){.foot-grid{grid-template-columns:1fr}}
+
+/* FLOATING WA */
+.wa-float svg{flex:none}
+.wa-float{position:fixed;right:1rem;bottom:calc(1rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:60;width:58px;height:58px;border-radius:50%;background:var(--wa);color:#fff;display:grid;place-items:center;text-decoration:none;box-shadow:0 12px 28px rgba(0,0,0,.28);font-size:1.5rem}
+.wa-float:hover{background:var(--wa-dark)}
+.toast{position:fixed;left:50%;transform:translate(-50%,20px);bottom:calc(1rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:var(--ink);color:var(--bg);padding:.8rem 1.1rem;border-radius:12px;font-size:.92rem;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:70;max-width:calc(100% - 2rem);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="logo" href="#top" aria-label="Vajenta Global home">
+      <span class="logo-mark">V</span>
+      <span><b>VAJENTA GLOBAL</b><span>Exports · India</span></span>
+    </a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="#about">About</a>
+      <a href="#products">Products</a>
+      <a href="#quality">Quality</a>
+      <a href="#markets">Markets</a>
+      <a href="#enquiry" class="btn btn-gold btn-sm">Send Enquiry</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- HERO — 3D GLOBE -->
+  <div class="hero" id="hero3d">
+    <canvas id="fxCanvas" aria-hidden="true"></canvas>
+    <div class="fest-lights" aria-hidden="true"></div>
+    <div class="fest-tri" aria-hidden="true"><span class="t1"></span><span class="t2"></span><span class="t3"></span></div>
+    <div class="fest-crescent" aria-hidden="true"><svg width="54" height="54" viewBox="0 0 24 24" fill="currentColor"><path d="M20.6 14.5A8.8 8.8 0 1 1 9.5 3.4a7.2 7.2 0 1 0 11.1 11.1Z"/><path d="M17.8 3.2l.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7Z" fill="#f5d98a"/></svg></div>
+    <div class="float-layer" aria-hidden="true">
+      <div class="float-el fl-ship" data-depth="14"><div class="float-inner"><div class="glass-chip"><svg width="26" height="18" viewBox="0 0 26 18" fill="none" aria-hidden="true"><path d="M2 12.2h22.2l-2.4 3.8H5L2 12.2Z" fill="#f5d98a"/><path d="M6 6.2h4.6v4.4H6V6.2Zm5.8 0h4.6v4.4h-4.6V6.2ZM8.8 1.8h4.6v3.2H8.8V1.8Zm9.6 4.4h2.4l1.8 2v2.4h-4.2V6.2Z" fill="#f5d98a"/></svg>CONTAINER SHIP</div></div></div>
+      <div class="float-el fl-plane" data-depth="22"><div class="float-inner" style="animation-delay:-2s"><div class="glass-chip"><svg width="24" height="18" viewBox="0 0 24 18" fill="none"><path d="M1 10 23 1l-4 16-6-5-4 3 1-5L1 10Z" fill="#f5d98a"/></svg>AIR CARGO</div></div></div>
+      <div class="float-el fl-c1" data-depth="26"><div class="float-inner" style="animation-delay:-1s"><div class="cube3d cont-teal"><div class="f front">VAJENTA</div><div class="f back"></div><div class="f right"></div><div class="f left"></div><div class="f top"></div><div class="f bottom"></div></div></div></div>
+      <div class="float-el fl-c2" data-depth="18"><div class="float-inner" style="animation-delay:-3.4s"><div class="cube3d cont-gold"><div class="f front">INDIA → WORLD</div><div class="f back"></div><div class="f right"></div><div class="f left"></div><div class="f top"></div><div class="f bottom"></div></div></div></div>
+      <div class="float-el fl-crate" data-depth="30"><div class="float-inner" style="animation-delay:-.6s"><div class="cube3d crate3d"><div class="f front">VG</div><div class="f back"></div><div class="f right"></div><div class="f left"></div><div class="f top"></div><div class="f bottom"></div></div></div></div>
+    </div>
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <span class="tag"><i></i> New export house · Now taking enquiries</span>
+        <h1>Indian produce, packed honestly. <em>Ready to ship worldwide.</em></h1>
+        <p class="lead">Vajenta Global is a founder-led export house from India for spices, basmati rice, textiles and handicrafts. No inflated history, no borrowed certificates — just clear specifications, samples you approve first, and a quotation within one business day.</p>
+        <div class="hero-cta">
+          <a class="btn btn-gold" href="#products">Explore Products</a>
+          <a class="btn btn-wa" href="#enquiry">WhatsApp Enquiry</a>
+        </div>
+        <div class="hero-facts" id="heroFacts">
+          <div><b data-count="2">2</b><span>Founders, hands-on</span></div>
+          <div><b data-count="4">4</b><span>Product categories</span></div>
+          <div><b data-count="1" data-suffix=" day">1 day</b><span>Quotation turnaround</span></div>
+          <div><b data-count="2026">2026</b><span>Founded in India</span></div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="globe-shell" id="globeShell">
+          <div class="globe-ring"></div>
+          <div id="globe-wrap">
+            <img class="globe-still" width="520" height="520" src="assets/a1.webp" alt="" fetchpriority="high" decoding="sync" />
+            <canvas id="globeCanvas" aria-label="Interactive 3D globe showing trade routes from India to the Gulf, Europe, the United States, East Africa and South-East Asia"></canvas>
+            <div class="globe-tint" aria-hidden="true"></div>
+          </div>
+          <div class="globe-shade" aria-hidden="true"></div>
+          <span class="dest-tag dt-in"><i></i>India</span>
+          <span class="dest-tag dt-uae"><i></i>UAE / Gulf</span>
+          <span class="dest-tag dt-eu"><i></i>Europe</span>
+          <span class="dest-tag dt-usa"><i></i>USA</span>
+          <span class="dest-tag dt-af"><i></i>East Africa</span>
+          <span class="dest-tag dt-sea"><i></i>SE Asia</span>
+        </div>
+        <div class="globe-hint">Drag the globe to rotate · Routes are illustrative</div>
+        <div class="ship-status" id="shipStatus" aria-hidden="true"><b></b> Container ship · Nhava Sheva → Jebel Ali</div>
+        <div class="globe-meta"><span class="ist-clock"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg>India · <span id="istTime">--:--</span> IST · <span class="ph" id="istPhase">India</span></span><span class="fest-chip" id="festChip" hidden><span class="fest-ic" id="festIcon"></span><span id="festName"></span></span></div>
+        <div class="hero-badge"><b>Direct sourcing, no middlemen</b><span>Our model: buy straight from farmers, mills and artisan clusters — and a founder checks every lot before it is packed.</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="route-ticker" aria-label="Illustrative trade routes from Indian ports">
+    <div class="ticker-track" id="tickerTrack">
+      <span><b>NHAVA SHEVA</b> → JEBEL ALI, UAE</span><span><b>MUNDRA</b> → ROTTERDAM, EUROPE</span><span><b>CHENNAI</b> → SINGAPORE</span><span><b>NHAVA SHEVA</b> → NEW YORK, USA</span><span><b>TUTICORIN</b> → MOMBASA, KENYA</span><span><b>MUNDRA</b> → JEDDAH, SAUDI ARABIA</span><span><b>SPICES · BASMATI · TEXTILES · HANDICRAFTS</b></span>
+    </div>
+  </div>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="k">About Us</div>
+        <h2>A new company — and we say so, proudly.</h2>
+      </div>
+      <div class="about-grid">
+        <div>
+          <p>Vajenta Global was started in 2026 by <strong>two founders</strong> who wanted to do exports the straightforward way: source good Indian produce, describe it exactly as it is, and let the buyer verify everything before paying for a full shipment.</p>
+          <p>Most new exporters decorate their websites with borrowed numbers — countries they have never shipped to, clients they have never had. <strong>We won't.</strong> Our track record starts with your order, and we would rather earn it with a clean sample and an honest lab report than with a big claim.</p>
+          <p>Because we are small, <strong>every order is handled personally by a founder</strong> — from the first quotation to the final document set. When you write to us, you are talking to the people who will stand in the warehouse and check your cargo.</p>
+        </div>
+        <div class="honest-box">
+          <h3>What you can verify before you order</h3>
+          <ul>
+            <li>Pre-shipment samples, sent for your approval before bulk packing</li>
+            <li>Third-party laboratory reports for food products, shared in full</li>
+            <li>Photographs and video of your actual lot during packing</li>
+            <li>Complete document set: invoice, packing list, certificate of origin, phytosanitary / health certificate where applicable, bill of lading</li>
+            <li>Specifications in writing — grade, moisture, packing — agreed before payment terms are fixed</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRODUCTS -->
+  <section id="products" class="alt">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="k">What We Export</div>
+        <h2>Four categories, specified like a buyer wants them.</h2>
+        <p>Grades, packing and minimum quantities are starting points for discussion — tell us your target specification and destination port, and we will quote against exactly that. Tap any card to expand its full specifications.</p>
+      </div>
+
+      <div class="prod-grid">
+
+        <article class="prod" data-product-card>
+          <div class="prod-img"><img decoding="async" src="assets/a2.jpg" alt="Bowls of colourful Indian spices — turmeric, chilli and spice blends at a market" loading="lazy" /><span class="chip">Spices</span><div class="float-tags" aria-hidden="true"><span class="float-tag ft-1 float-tag--gold">Curcumin 3–5%</span><span class="float-tag ft-2">Lab verified</span><span class="float-tag ft-3 float-tag--light">25 kg PP bag</span></div></div>
+          <div class="prod-body">
+            <h3>Indian Spices</h3>
+            <p>Whole and ground spices sourced from producing regions — turmeric from Sangli and Erode, chillies from Guntur, cumin from Unjha, green cardamom from Idukki.</p>
+            <div class="prod-meta" aria-label="Spices highlights"><span>Turmeric · Chilli · Cumin</span><span>Moisture <b>≤12%</b></span><span><b>Trial orders</b> welcome</span></div>
+            <button type="button" class="prod-toggle" data-prod-toggle aria-expanded="false" aria-controls="details-spices" id="toggle-spices"><span class="toggle-label">View full details<small>Varieties, specs, packing &amp; MOQ</small></span><span class="chev" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button>
+            <div class="prod-details" id="details-spices" role="region" aria-labelledby="toggle-spices"><div class="prod-details-inner">
+            <div class="spec">
+              <div class="spec-row"><span>Key products</span><span>Turmeric, red chilli, cumin, coriander, cardamom, black pepper</span></div>
+              <div class="spec-row"><span>Quality markers</span><span>Turmeric curcumin <span class="count-num" data-target="3">3</span>–<span class="count-num" data-target="5">5</span>% · Chilli <span class="count-num" data-target="40000" data-format="comma">40,000</span>–<span class="count-num" data-target="75000" data-format="comma">75,000</span> SHU</span></div>
+              <div class="spec-row"><span>Moisture</span><span>≤ <span class="count-num" data-target="10">10</span>–<span class="count-num" data-target="12">12</span>% (product-wise, lab verified)</span></div>
+              <div class="spec-row"><span>Packing</span><span><span class="count-num" data-target="25">25</span> kg / <span class="count-num" data-target="50">50</span> kg PP bags · buyer-label options</span></div>
+              <div class="spec-row"><span>MOQ</span><span>Trial orders welcome · full container quoted on request</span></div>
+            </div>
+            <div class="prod-varieties"><h4>Source regions</h4><p>Turmeric — Sangli &amp; Erode · Chillies — Guntur · Cumin — Unjha · Green cardamom — Idukki. Lot-wise specs confirmed in writing before packing.</p></div>
+            <div class="prod-foot"><button class="btn btn-dark btn-sm" data-enquire="Indian Spices">Enquire for Spices</button><span class="note">Pre-selects Spices in the enquiry form below.</span></div>
+            </div></div>
+          </div>
+        </article>
+
+        <article class="prod" data-product-card>
+          <div class="prod-img"><img decoding="async" src="assets/a3.jpg" alt="Long-grain basmati rice spilling from a jute sack beside a wooden bowl and spoon" loading="lazy" /><span class="chip">Rice</span><div class="float-tags" aria-hidden="true"><span class="float-tag ft-1 float-tag--gold">8.30 mm grain</span><span class="float-tag ft-2">Broken ≤ 2%</span><span class="float-tag ft-3 float-tag--light">Samples available</span></div></div>
+          <div class="prod-body">
+            <h3>Basmati &amp; Indian Rice</h3>
+            <p>Long-grain basmati from Haryana and Punjab mills, plus non-basmati varieties for price-sensitive markets. Grain length and broken percentage stated on every quotation.</p>
+            <div class="prod-meta" aria-label="Rice highlights"><span><b>1121</b> Basmati</span><span>Grain <b>8.30 mm+</b></span><span><b>1 × 20 ft</b> container MOQ</span></div>
+            <button type="button" class="prod-toggle" data-prod-toggle aria-expanded="false" aria-controls="details-rice" id="toggle-rice"><span class="toggle-label">View full details<small>Varieties, grain, packing &amp; MOQ</small></span><span class="chev" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button>
+            <div class="prod-details" id="details-rice" role="region" aria-labelledby="toggle-rice"><div class="prod-details-inner">
+            <div class="spec">
+              <div class="spec-row"><span>Key products</span><span>1121 Basmati, Traditional Basmati, Sella &amp; Steam, non-basmati</span></div>
+              <div class="spec-row"><span>Grain length</span><span>1121: avg. <span class="count-num" data-target="8.3" data-decimals="2">8.30</span> mm+ · broken ≤ <span class="count-num" data-target="2">2</span>%</span></div>
+              <div class="spec-row"><span>Moisture</span><span>≤ <span class="count-num" data-target="12.5" data-decimals="1">12.5</span>%</span></div>
+              <div class="spec-row"><span>Packing</span><span><span class="count-num" data-target="25">25</span> kg / <span class="count-num" data-target="50">50</span> kg PP bags · <span class="count-num" data-target="1">1</span> kg–<span class="count-num" data-target="10">10</span> kg consumer packs on request</span></div>
+              <div class="spec-row"><span>MOQ</span><span><span class="count-num" data-target="1">1</span> × <span class="count-num" data-target="20">20</span> ft container (approx. <span class="count-num" data-target="25">25</span> MT) · samples available</span></div>
+            </div>
+            <div class="prod-varieties"><h4>Varieties</h4><p>1121, Traditional Basmati, Sella &amp; Steam and non-basmati options — quoted with grain length and broken percentage stated upfront.</p></div>
+            <div class="prod-foot"><button class="btn btn-dark btn-sm" data-enquire="Basmati & Indian Rice">Enquire for Rice</button><span class="note">Pre-selects Rice in the enquiry form below.</span></div>
+            </div></div>
+          </div>
+        </article>
+
+        <article class="prod" data-product-card>
+          <div class="prod-img"><img decoding="async" src="assets/a4.jpg" alt="Rolls of colourful Indian cotton and blended fabrics stacked in a textile shop" loading="lazy" /><span class="chip">Textiles</span><div class="float-tags" aria-hidden="true"><span class="float-tag ft-1 float-tag--gold">100% cotton options</span><span class="float-tag ft-2">GSM as per spec</span><span class="float-tag ft-3 float-tag--light">Export cartons</span></div></div>
+          <div class="prod-body">
+            <h3>Textiles &amp; Garments</h3>
+            <p>Cotton fabrics, home textiles and basic garments from established weaving and stitching clusters. Construction, GSM and shrinkage stated upfront — no surprises on delivery.</p>
+            <div class="prod-meta" aria-label="Textiles highlights"><span>Fabric · Home textiles</span><span><b>100%</b> cotton &amp; blends</span><span>Custom sizes</span></div>
+            <button type="button" class="prod-toggle" data-prod-toggle aria-expanded="false" aria-controls="details-textiles" id="toggle-textiles"><span class="toggle-label">View full details<small>Fabric, sizes, packing &amp; MOQ</small></span><span class="chev" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button>
+            <div class="prod-details" id="details-textiles" role="region" aria-labelledby="toggle-textiles"><div class="prod-details-inner">
+            <div class="spec">
+              <div class="spec-row"><span>Key products</span><span>Cotton fabric, bedsheets, towels, T-shirts &amp; basics</span></div>
+              <div class="spec-row"><span>Fabric detail</span><span><span class="count-num" data-target="100">100</span>% cotton &amp; blends · GSM as per buyer spec</span></div>
+              <div class="spec-row"><span>Width / sizes</span><span>Standard export widths · custom sizes on order</span></div>
+              <div class="spec-row"><span>Packing</span><span>Export cartons, bale packing for fabric rolls</span></div>
+              <div class="spec-row"><span>MOQ</span><span>Style-wise MOQ shared with quotation</span></div>
+            </div>
+            <div class="prod-varieties"><h4>What to share</h4><p>Construction, GSM, width or garment size and quantity — we confirm shrinkage and specs in writing with the quotation.</p></div>
+            <div class="prod-foot"><button class="btn btn-dark btn-sm" data-enquire="Textiles & Garments">Enquire for Textiles</button><span class="note">Pre-selects Textiles in the enquiry form below.</span></div>
+            </div></div>
+          </div>
+        </article>
+
+        <article class="prod" data-product-card>
+          <div class="prod-img"><img decoding="async" src="assets/a5.jpg" alt="Hand-engraved Indian brass pot with traditional patterns, made by artisans" loading="lazy" /><span class="chip">Handicrafts</span><div class="float-tags" aria-hidden="true"><span class="float-tag ft-1 float-tag--gold">Handmade</span><span class="float-tag ft-2">Antique finish</span><span class="float-tag ft-3 float-tag--light">Protective packing</span></div></div>
+          <div class="prod-body">
+            <h3>Handicrafts &amp; Home Décor</h3>
+            <p>Handmade brassware, wooden décor and artisan products from craft clusters including Moradabad and Saharanpur. Each piece is handmade — we quote with realistic lead times.</p>
+            <div class="prod-meta" aria-label="Handicrafts highlights"><span>Brass · Wooden décor</span><span>Moradabad · Saharanpur</span><span>Design-wise MOQ</span></div>
+            <button type="button" class="prod-toggle" data-prod-toggle aria-expanded="false" aria-controls="details-crafts" id="toggle-crafts"><span class="toggle-label">View full details<small>Finishes, packing, lead time &amp; MOQ</small></span><span class="chev" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button>
+            <div class="prod-details" id="details-crafts" role="region" aria-labelledby="toggle-crafts"><div class="prod-details-inner">
+            <div class="spec">
+              <div class="spec-row"><span>Key products</span><span>Brass décor, wooden handicrafts, gift &amp; festive ranges</span></div>
+              <div class="spec-row"><span>Finish</span><span>Antique, polished &amp; lacquered options</span></div>
+              <div class="spec-row"><span>Packing</span><span>Individual protective packing · export cartons</span></div>
+              <div class="spec-row"><span>Lead time</span><span>Confirmed per design before order</span></div>
+              <div class="spec-row"><span>MOQ</span><span>Design-wise MOQ shared with quotation</span></div>
+            </div>
+            <div class="prod-varieties"><h4>Craft clusters</h4><p>Moradabad for brassware and Saharanpur for wooden décor — lead time is confirmed per design before any order is taken.</p></div>
+            <div class="prod-foot"><button class="btn btn-dark btn-sm" data-enquire="Handicrafts & Home Décor">Enquire for Handicrafts</button><span class="note">Pre-selects Handicrafts in the enquiry form below.</span></div>
+            </div></div>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- QUALITY -->
+  <section id="quality">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="k">How We Work</div>
+        <h2>From your enquiry to the vessel — six checkpoints.</h2>
+        <p>The same process for a trial order or a full container. You see evidence at each step, not just assurances.</p>
+      </div>
+      <div class="steps">
+        <div class="step"><div class="n">STEP 01</div><h3>Specification first</h3><p>You share the product, grade, quantity and destination port. We confirm we can meet the spec — or say plainly that we can't.</p></div>
+        <div class="step"><div class="n">STEP 02</div><h3>Quotation in 1 business day</h3><p>A written quote with grade, packing, price basis (FOB / CIF) and validity period. No vague "best rate" replies.</p></div>
+        <div class="step"><div class="n">STEP 03</div><h3>Sample approval</h3><p>A pre-shipment sample from the actual lot goes to you first. Bulk packing starts only after your approval.</p></div>
+        <div class="step"><div class="n">STEP 04</div><h3>Lab testing</h3><p>Food products are tested by an independent third-party laboratory. The full report is shared with you, not summarised.</p></div>
+        <div class="step"><div class="n">STEP 05</div><h3>Packing, photographed</h3><p>Founder-supervised packing with photos and video of your cargo, weighment and container loading shared before dispatch.</p></div>
+        <div class="step"><div class="n">STEP 06</div><h3>Complete documents</h3><p>Invoice, packing list, certificate of origin, phytosanitary / health certificate where needed, and bill of lading — sent without you chasing.</p></div>
+      </div>
+      <div class="quality-band">
+        <img decoding="async" src="assets/a6.webp" alt="Inspector checking export cartons against a checklist inside a warehouse" loading="lazy" />
+        <div>
+          <h3>Checked by hand, before it is sealed.</h3>
+          <p>Big export houses delegate inspection down a long chain. We are two founders — so the person who quoted you is the person standing next to your cartons when they are checked, counted and sealed.</p>
+          <p>That is the one advantage of being new that no established exporter can copy: nothing here is routine yet, so everything gets attention.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MARKETS + WHY -->
+  <section id="markets" class="alt">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="k">Markets &amp; Trust</div>
+        <h2>Markets we are set up to serve — and why buyers start with us.</h2>
+      </div>
+      <div class="two-col">
+        <div class="panel">
+          <h3>Markets we are set up to serve</h3>
+          <p>These are the regions our sourcing, packing and documentation are geared for. We will tell you honestly where your shipment would be our first — and price the extra care in, not hide it.</p>
+          <div class="market-list">
+            <span>UAE &amp; Gulf (GCC)</span><span>Saudi Arabia</span><span>United Kingdom</span><span>European Union</span><span>United States</span><span>Canada</span><span>South-East Asia</span><span>East Africa</span><span>Australia</span>
+          </div>
+          <p style="margin-top:1rem">Shipments will move from major Indian ports including Nhava Sheva (Mumbai), Mundra, Chennai and Tuticorin, on FOB or CIF terms as you prefer.</p>
+        </div>
+        <div class="panel">
+          <h3>Why choose a new exporter?</h3>
+          <ul class="why-list">
+            <li><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5"/><path d="M15.8 5.3a3.2 3.2 0 0 1 0 5.7M17.6 14.9c1.6.7 2.6 2 2.9 4.1"/></svg></span><div><b>Founder-handled orders</b><p>No account managers, no hand-offs. The founders quote, check and dispatch your order themselves.</p></div></li>
+            <li><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3h4M11 3v5.3L5.7 17a2 2 0 0 0 1.8 3h9a2 2 0 0 0 1.8-3L13 8.3V3"/><path d="M8.2 14h7.6"/></svg></span><div><b>Proof before payment milestones</b><p>Samples, lab reports and packing photos come before you are asked to commit to bulk.</p></div></li>
+            <li><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></span><div><b>Paperwork done properly</b><p>Export documents prepared carefully and shared proactively — the unglamorous part, done right.</p></div></li>
+            <li><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2.5 4.8 13.5H11L9.9 21.5 19 10.5h-6.4L13 2.5z"/></svg></span><div><b>Fast, straight answers</b><p>Quotation within one business day. If we cannot do something, you hear that in one day too.</p></div></li>
+          </ul>
+        </div>
+      </div>
+
+      <div style="height:1.4rem"></div>
+
+      <div class="sec-head" style="margin-bottom:1.2rem">
+        <h2 style="font-size:1.8rem">Registrations — stated exactly as they stand</h2>
+        <p>Vajenta Global is being incorporated now. We list our registrations the way they actually are today, and this section is updated as each one is completed.</p>
+      </div>
+      <div class="reg-table" role="table" aria-label="Company registrations status">
+        <div class="reg-row"><b>IEC — Import Export Code (DGFT)</b><p>The licence every Indian exporter must hold before shipping. Application follows incorporation.</p><span class="status st-progress">In Progress</span></div>
+        <div class="reg-row"><b>GST Registration</b><p>Goods &amp; Services Tax registration, with LUT for zero-rated exports.</p><span class="status st-progress">In Progress</span></div>
+        <div class="reg-row"><b>APEDA</b><p>Registration with the Agricultural &amp; Processed Food Products Export Development Authority, for agri and food exports.</p><span class="status st-planned">Planned</span></div>
+        <div class="reg-row"><b>FSSAI</b><p>Food safety licensing applicable to food product exports, taken directly or through licensed partner facilities as the product requires.</p><span class="status st-planned">Planned</span></div>
+        <div class="reg-row"><b>MSME / Udyam</b><p>Udyam registration as a micro/small enterprise, for export incentives and banking facilities.</p><span class="status st-planned">Planned</span></div>
+      </div>
+      <p class="reg-note">Enquiries are open now. The first shipments will move only after the IEC is issued — we will confirm its status in our very first reply to you.</p>
+    </div>
+  </section>
+
+  <!-- ENQUIRY -->
+  <section id="enquiry" style="padding-top:1rem">
+    <div class="wrap">
+      <div class="enquiry">
+        <div>
+          <h2>Send an enquiry. Get a real quotation.</h2>
+          <p>Three details are enough to start: <strong style="color:#fff">what you want, how much, and which port it goes to.</strong> Add your target price if you have one — it helps us answer honestly and fast.</p>
+          <ul class="steps-mini">
+            <li><b>1</b><span>Fill the form and send — your enquiry is emailed directly to us, no account needed.</span></li>
+            <li><b>2</b><span>A founder replies within one business day with specification and price.</span></li>
+            <li><b>3</b><span>Sample and lab report follow before any bulk commitment.</span></li>
+          </ul>
+          <p style="margin-top:1.4rem;font-size:.92rem">Prefer email? Write to <a href="mailto:vejantaglobal@gmail.com" style="color:#f5d98a;font-weight:700">vejantaglobal@gmail.com</a></p>
+        </div>
+        <form class="form" id="enquiryForm">
+          <div class="form-grid">
+            <div class="field"><label for="f-name">Your name *</label><input id="f-name" name="name" required placeholder="e.g. Ahmed Al Mansoori" autocomplete="name"></div>
+            <div class="field"><label for="f-company">Company</label><input id="f-company" name="company" placeholder="Company / trading name" autocomplete="organization"></div>
+            <div class="field full"><label for="f-email">Your email *</label><input id="f-email" name="email" type="email" required placeholder="you@company.com" autocomplete="email"></div>
+            <div class="field"><label for="f-product">Product *</label>
+              <select id="f-product" name="product" required>
+                <option value="">Select a category…</option>
+                <option>Indian Spices</option>
+                <option>Basmati &amp; Indian Rice</option>
+                <option>Textiles &amp; Garments</option>
+                <option>Handicrafts &amp; Home Décor</option>
+                <option>Other / Multiple products</option>
+              </select>
+            </div>
+            <div class="field"><label for="f-qty">Quantity *</label><input id="f-qty" name="quantity" required placeholder="e.g. 25 MT / 1 × 20ft container"></div>
+            <div class="field"><label for="f-port">Destination port / country *</label><input id="f-port" name="destination" required placeholder="e.g. Jebel Ali, UAE"></div>
+            <div class="field"><label for="f-price">Target price (optional)</label><input id="f-price" name="target_price" placeholder="e.g. USD 1,450 / MT CIF"></div>
+            <div class="field full"><label for="f-spec">Specification / message</label><textarea id="f-spec" name="message" placeholder="Grade, packing, any specific requirement…"></textarea></div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-dark" id="sendBtn">Send Enquiry</button>
+            <button type="button" class="btn btn-wa" id="waBtn">Send via WhatsApp</button>
+          </div>
+          <div class="form-status" id="formStatus" role="status" aria-live="polite"></div>
+          <p class="form-note">Your enquiry is emailed directly to vejantaglobal@gmail.com. Prefer WhatsApp? Use the WhatsApp button — the business number will be confirmed at launch.</p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="logo" href="#top" style="margin-bottom:.8rem">
+          <span class="logo-mark">V</span>
+          <span><b>VAJENTA GLOBAL</b><span>Exports · India</span></span>
+        </a>
+        <p>A new, founder-led Indian export house for spices, basmati rice, textiles and handicrafts. Honest specifications, verified samples, complete documentation.</p>
+      </div>
+      <div>
+        <h4>Products</h4>
+        <ul>
+          <li><a href="#products">Indian Spices</a></li>
+          <li><a href="#products">Basmati &amp; Indian Rice</a></li>
+          <li><a href="#products">Textiles &amp; Garments</a></li>
+          <li><a href="#products">Handicrafts &amp; Home Décor</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <ul>
+          <li>Email: <a href="mailto:vejantaglobal@gmail.com">vejantaglobal@gmail.com</a></li>
+          <li>WhatsApp: business number at launch</li>
+          <li>Location: India · Ports: Nhava Sheva, Mundra, Chennai, Tuticorin</li>
+          <li><a href="#enquiry">Send an enquiry →</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Vajenta Global. All rights reserved.</span>
+      <span>Founded 2026 · Registrations in progress — see status above.</span>
+    </div>
+  </div>
+</footer>
+
+<a class="wa-float" id="waFloat" href="#enquiry" aria-label="Enquire on WhatsApp"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3.5h3.6l1.8 4.8-2.3 1.7a13.5 13.5 0 0 0 5.9 5.9l1.7-2.3 4.8 1.8v3.6a2 2 0 0 1-2.1 2A17.5 17.5 0 0 1 3 5.6a2 2 0 0 1 2-2.1z"/></svg></a>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="assets/a7.js"></script>
+<script>
+(function(){
+  var WA_NUMBER = "919999999999"; // Placeholder — replace with the Vajenta Global business WhatsApp number at launch
+  var EMAIL = "vejantaglobal@gmail.com";
+  var WEB3FORMS_ENDPOINT = "https://api.web3forms.com/submit";
+  var WEB3FORMS_ACCESS_KEY = "49a4f1d1-7c58-46e4-b9ed-d0eec206407a";
+  var toast = document.getElementById('toast');
+  var formStatus = document.getElementById('formStatus');
+  var sendBtn = document.getElementById('sendBtn');
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(function(){ toast.classList.remove('show'); }, 3200);
+  }
+  function setStatus(type, html){
+    if(!formStatus) return;
+    formStatus.className = 'form-status show ' + type;
+    formStatus.innerHTML = html;
+  }
+  function clearStatus(){
+    if(!formStatus) return;
+    formStatus.className = 'form-status';
+    formStatus.innerHTML = '';
+  }
+  function buildMessage(){
+    var v = function(id){ var el = document.getElementById(id); return el ? el.value.trim() : ""; };
+    var lines = [
+      "New export enquiry — Vajenta Global",
+      "------------------------------",
+      "Name: " + v('f-name'),
+      "Company: " + (v('f-company') || "—"),
+      "Email: " + v('f-email'),
+      "Product: " + v('f-product'),
+      "Quantity: " + v('f-qty'),
+      "Destination: " + v('f-port'),
+      "Target price: " + (v('f-price') || "—"),
+      "Specification: " + (v('f-spec') || "—")
+    ];
+    return lines.join("\n");
+  }
+  function valid(){
+    var form = document.getElementById('enquiryForm');
+    if(!form.checkValidity()){ form.reportValidity(); return false; }
+    return true;
+  }
+  function buildPayload(){
+    var v = function(id){ var el = document.getElementById(id); return el ? el.value.trim() : ""; };
+    var buyerEmail = v('f-email');
+    var messageParts = [];
+    if(v('f-spec')) messageParts.push(v('f-spec'));
+    if(v('f-price')) messageParts.push('Target price: ' + v('f-price'));
+    return {
+      access_key: WEB3FORMS_ACCESS_KEY,
+      subject: 'New enquiry — Vajenta Global website',
+      from_name: 'Vajenta Global Website',
+      replyto: buyerEmail,
+      name: v('f-name'),
+      company: v('f-company') || '—',
+      email: buyerEmail,
+      product: v('f-product'),
+      quantity: v('f-qty'),
+      destination: v('f-port'),
+      message: messageParts.join('\n') || '—'
+    };
+  }
+  document.getElementById('enquiryForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    if(!valid()) return;
+    clearStatus();
+    var originalText = sendBtn ? sendBtn.textContent : 'Send Enquiry';
+    if(sendBtn){ sendBtn.disabled = true; sendBtn.textContent = 'Sending…'; }
+    fetch(WEB3FORMS_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(buildPayload())
+    }).then(function(res){
+      return res.text().then(function(txt){
+        var data = null;
+        try{ data = txt ? JSON.parse(txt) : null; }catch(err){}
+        if(!res.ok) throw new Error('Request failed');
+        if(data && (data.success === false || data.success === 'false')) throw new Error('Request failed');
+        return data;
+      });
+    }).then(function(){
+      setStatus('success', '<strong>Enquiry sent — we reply within one business day.</strong> Thank you. Your enquiry has been emailed to us at vejantaglobal@gmail.com. A founder will reply to the email address you provided.');
+      showToast('Enquiry sent — we reply within one business day.');
+      var form = document.getElementById('enquiryForm');
+      if(form) form.reset();
+    }).catch(function(){
+      var waUrl = 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(buildMessage());
+      setStatus('error', '<strong>Could not send by email just now.</strong> Please try again, write to <a href="mailto:vejantaglobal@gmail.com">vejantaglobal@gmail.com</a>, or <a href="' + waUrl + '" target="_blank" rel="noopener">send the same enquiry via WhatsApp</a>.');
+      showToast('Email sending failed — please try WhatsApp or email us directly.');
+    }).finally(function(){
+      if(sendBtn){ sendBtn.disabled = false; sendBtn.textContent = originalText; }
+    });
+  });
+  var waBtn = document.getElementById('waBtn');
+  if(waBtn){
+    waBtn.addEventListener('click', function(){
+      if(!valid()) return;
+      var url = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(buildMessage());
+      showToast("Opening WhatsApp with your enquiry…");
+      window.open(url, "_blank");
+    });
+  }
+  document.getElementById('waFloat').addEventListener('click', function(e){
+    // Float button scrolls to the form so the buyer fills details first; plain chat link below in form does the sending.
+  });
+  var enquiryBtns = document.querySelectorAll('[data-enquire]');
+  enquiryBtns.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var sel = document.getElementById('f-product');
+      var target = btn.getAttribute('data-enquire');
+      for(var i=0;i<sel.options.length;i++){
+        if(sel.options[i].text.replace(/\s+/g,' ').trim() === target || sel.options[i].value === target){ sel.selectedIndex = i; break; }
+      }
+      document.getElementById('enquiry').scrollIntoView({behavior:'smooth'});
+      showToast(target + " selected — tell us quantity and destination port.");
+    });
+  });
+})();
+</script>
+<script>
+(function(){
+  "use strict";
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var isMobile = window.innerWidth < 720;
+  var finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+  /* Duplicate ticker for seamless loop */
+  var track = document.getElementById('tickerTrack');
+  if(track){ track.innerHTML += track.innerHTML; }
+
+  /* 5 — Expandable product cards (accessible, keyboard operable, no-JS = fully visible) */
+  var prodCards = document.querySelectorAll('[data-product-card]');
+  prodCards.forEach(function(card){
+    var toggle = card.querySelector('[data-prod-toggle]');
+    if(!toggle) return;
+    card.classList.add('can-expand');
+    toggle.setAttribute('aria-expanded','false');
+    var labelEl = toggle.querySelector('.toggle-label');
+    var defaultLabelHTML = labelEl ? labelEl.innerHTML : '';
+    toggle.addEventListener('click', function(){
+      var expanded = card.classList.toggle('is-expanded');
+      toggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+      if(labelEl){
+        labelEl.innerHTML = expanded
+          ? 'Hide details<small>Tap to collapse specs, packing &amp; MOQ</small>'
+          : defaultLabelHTML;
+      }
+      if(expanded){
+        /* trigger spec counters inside this card once visible */
+        requestAnimationFrame(function(){ setTimeout(function(){ initSpecCounters(card); }, 60); });
+      }
+    });
+  });
+  /* Allow deep-link / first card hint on small screens: keep all collapsed by default */
+
+  /* 7 — Animated spec numbers (only numbers already in copy, formatting preserved) */
+  var counted = new WeakSet();
+  function formatNum(val, el){
+    var dec = parseInt(el.getAttribute('data-decimals')||'0',10);
+    var useComma = el.getAttribute('data-format')==='comma';
+    var fixed = val.toFixed(dec);
+    if(useComma){
+      var parts = fixed.split('.');
+      parts[0] = Number(parts[0]).toLocaleString('en-IN');
+      return parts.join('.');
+    }
+    return fixed;
+  }
+  function animateNum(el){
+    if(counted.has(el)) return; counted.add(el);
+    var target = parseFloat(el.getAttribute('data-target'));
+    if(isNaN(target)) return;
+    if(reduced){ el.textContent = formatNum(target, el); return; }
+    var dur = 900, start = null;
+    function tick(ts){
+      if(!start) start = ts;
+      var p = Math.min((ts-start)/dur, 1);
+      var eased = 1 - Math.pow(1-p, 3);
+      el.textContent = formatNum(target * eased, el);
+      if(p < 1) requestAnimationFrame(tick); else el.textContent = formatNum(target, el);
+    }
+    requestAnimationFrame(tick);
+  }
+  var specObserver = null;
+  if('IntersectionObserver' in window && !reduced){
+    specObserver = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(!e.isIntersecting) return;
+        var card = e.target.closest ? e.target.closest('[data-product-card]') : null;
+        if(card && card.classList.contains('can-expand') && !card.classList.contains('is-expanded')) return; /* wait until expanded */
+        animateNum(e.target); specObserver.unobserve(e.target);
+      });
+    },{threshold:.35});
+  }
+  function initSpecCounters(scope){
+    var nums = (scope||document).querySelectorAll('.count-num');
+    nums.forEach(function(el){
+      if(specObserver) specObserver.observe(el); else animateNum(el);
+    });
+  }
+  /* counters for any spec numbers that are visible without expansion (fallback) */
+  initSpecCounters(document);
+
+  /* Scroll reveal — 4: staggered, once only, photo first then text on product cards */
+  var revealEls = document.querySelectorAll('.sec-head, .about-grid > div, .prod, .step, .panel, .quality-band, .reg-table, .enquiry, .honest-box');
+  revealEls.forEach(function(el,i){
+    el.classList.add('reveal');
+    /* stagger groups of cards/steps: index within parent for a natural cascade */
+    var siblings = el.parentElement ? Array.prototype.indexOf.call(el.parentElement.children, el) : (i%3);
+    el.style.transitionDelay = ((Math.max(0,siblings)%4)*80)+'ms';
+  });
+  if('IntersectionObserver' in window && !reduced){
+    var ro = new IntersectionObserver(function(entries){ entries.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); ro.unobserve(e.target); (function(t){ setTimeout(function(){ t.style.transitionDelay=''; }, 950); })(e.target); } }); },{threshold:.12, rootMargin:'0px 0px -6% 0px'});
+    revealEls.forEach(function(el){ ro.observe(el); });
+  } else { revealEls.forEach(function(el){ el.classList.add('in'); el.style.transitionDelay=''; }); }
+
+  /* Animated counters */
+  var facts = document.getElementById('heroFacts');
+  function runCounters(){
+    document.querySelectorAll('[data-count]').forEach(function(el){
+      var target = parseInt(el.getAttribute('data-count'),10), suffix = el.getAttribute('data-suffix')||'';
+      if(reduced){ el.textContent = target + suffix; return; }
+      var start = null, dur = 650;
+      function tick(ts){ if(!start) start=ts; var p=Math.min((ts-start)/dur,1); var eased=1-Math.pow(1-p,3); el.textContent = Math.round(target*eased)+suffix; if(p<1) requestAnimationFrame(tick); }
+      requestAnimationFrame(tick);
+    });
+  }
+  if(facts && 'IntersectionObserver' in window){ var co=new IntersectionObserver(function(es){ if(es[0].isIntersecting){ runCounters(); co.disconnect(); } },{threshold:.4}); co.observe(facts); } else runCounters();
+
+  /* Product 3D tilt + glare — subtle, disabled while a card is expanded for stable reading/tapping */
+  if(finePointer && !reduced){
+    document.querySelectorAll('.prod').forEach(function(card){
+      card.addEventListener('mousemove', function(e){
+        if(card.classList.contains('is-expanded')) return;
+        var r = card.getBoundingClientRect();
+        var px = (e.clientX-r.left)/r.width, py = (e.clientY-r.top)/r.height;
+        card.classList.add('tilting');
+        card.style.transform = 'rotateY('+((px-.5)*7)+'deg) rotateX('+((0.5-py)*6)+'deg) translateY(-3px)';
+        card.style.setProperty('--mx', (px*100)+'%'); card.style.setProperty('--my', (py*100)+'%');
+      });
+      card.addEventListener('mouseleave', function(){ card.classList.remove('tilting'); card.style.transform=''; });
+    });
+  }
+
+  /* Hero mouse parallax for floating elements */
+  var hero = document.getElementById('hero3d');
+  var floats = document.querySelectorAll('.float-el');
+  if(hero && finePointer && !reduced){
+    hero.addEventListener('mousemove', function(e){
+      var r=hero.getBoundingClientRect(); var nx=(e.clientX-r.left)/r.width-.5, ny=(e.clientY-r.top)/r.height-.5;
+      floats.forEach(function(el){ var d=parseFloat(el.getAttribute('data-depth')||10); el.style.transform='translate3d('+(nx*d)+'px,'+(ny*d)+'px,0)'; });
+    });
+  }
+  /* ---- THREE.JS GLOBE — real Earth texture, sailing ship, zoom intro ---- */
+  var canvas = document.getElementById('globeCanvas');
+  var wrap = document.getElementById('globe-wrap');
+  var shell = document.getElementById('globeShell');
+  var shipStatus = document.getElementById('shipStatus');
+  if(!canvas || typeof THREE === 'undefined'){ if(shell){ shell.classList.add('globe-failed'); } return; }
+  try{
+    var scene = new THREE.Scene();
+    var camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+    var CAM_END = {y:0.35, z:3.55}, CAM_START = {y:0.62, z:5.1};
+    camera.position.set(0, reduced?CAM_END.y:CAM_START.y, reduced?CAM_END.z:CAM_START.z);
+    camera.lookAt(0,0,0);
+    var renderer = new THREE.WebGLRenderer({canvas:canvas, alpha:true, antialias:!isMobile, powerPreference:'high-performance', preserveDrawingBuffer:true});
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, isMobile?1.3:1.75));
+    try{ renderer.outputColorSpace = THREE.SRGBColorSpace; }catch(e){}
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.85));
+    var keyLight = new THREE.DirectionalLight(0xffe9b0, 2.0); keyLight.position.set(4,3,5); scene.add(keyLight);
+    var rimLight = new THREE.DirectionalLight(0x2ea082, 1.1); rimLight.position.set(-5,-1,-3); scene.add(rimLight);
+
+    function makeSprite(){ var c=document.createElement('canvas'); c.width=c.height=64; var g=c.getContext('2d'); var grad=g.createRadialGradient(32,32,0,32,32,32); grad.addColorStop(0,'rgba(255,255,255,1)'); grad.addColorStop(0.4,'rgba(255,255,255,.85)'); grad.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle=grad; g.fillRect(0,0,64,64); return new THREE.CanvasTexture(c); }
+    var sprite = makeSprite();
+
+    var globe = new THREE.Group(); scene.add(globe);
+    var R = 1;
+    function latLon(lat, lon, r){
+      var phi=(90-lat)*Math.PI/180, theta=(lon+180)*Math.PI/180;
+      return new THREE.Vector3(-r*Math.sin(phi)*Math.cos(theta), r*Math.cos(phi), r*Math.sin(phi)*Math.sin(theta));
+    }
+
+    /* Earth — bright day texture, blue-ocean base colour until it loads, so the globe never renders as a black ball */
+    var earthMat = new THREE.MeshBasicMaterial({color:0x3d7ca3});
+    var earth = new THREE.Mesh(new THREE.SphereGeometry(R, isMobile?48:64, isMobile?48:64), earthMat);
+    globe.add(earth);
+    var atmo = new THREE.Mesh(new THREE.SphereGeometry(R*1.21, 32, 32), new THREE.MeshBasicMaterial({color:0x3fae8f, transparent:true, opacity:0.13, side:THREE.BackSide, depthWrite:false}));
+    scene.add(atmo);
+
+    /* surface dots — texture-era me halke ho jaate hain */
+    var dotCount = isMobile ? 480 : 950;
+    var pos=[]; var col=[]; var cTeal=new THREE.Color(0x9fd8c3), cGold=new THREE.Color(0xe8bc62), cWhite=new THREE.Color(0xeef7f0);
+    for(var i=0;i<dotCount;i++){
+      var u=Math.random(), v=Math.random(); var th=2*Math.PI*u, ph=Math.acos(2*v-1);
+      pos.push(R*1.006*Math.sin(ph)*Math.cos(th), R*1.006*Math.cos(ph), R*1.006*Math.sin(ph)*Math.sin(th));
+      var cc = Math.random()<0.12?cGold:(Math.random()<0.5?cTeal:cWhite); col.push(cc.r,cc.g,cc.b);
+    }
+    for(var j=0;j<60;j++){ var p0=latLon(21+(Math.random()-0.5)*16, 78+(Math.random()-0.5)*18, R*1.008); pos.push(p0.x,p0.y,p0.z); col.push(cGold.r,cGold.g,cGold.b); }
+    var dotGeo=new THREE.BufferGeometry(); dotGeo.setAttribute('position', new THREE.Float32BufferAttribute(pos,3)); dotGeo.setAttribute('color', new THREE.Float32BufferAttribute(col,3));
+    var dotsMat=new THREE.PointsMaterial({size:0.024, map:sprite, vertexColors:true, transparent:true, opacity:0.9, depthWrite:false, sizeAttenuation:true});
+    globe.add(new THREE.Points(dotGeo, dotsMat));
+    /* city night-lights — fade in with the IST night factor, oceans stay blue, never a black ball */
+    var cityList=[[28.6,77.2],[19.1,72.9],[13.1,80.3],[22.6,88.4],[12.97,77.6],[17.4,78.5],[23.0,72.6],[26.9,80.9],[21.1,79.1],[30.7,76.8],[25.3,55.4],[24.6,46.7],[51.5,-0.1],[40.7,-74],[1.35,103.8],[35.7,139.7],[31.2,121.5],[22.3,114.2],[-33.9,151.2],[43.7,-79.4],[41.0,28.9],[30.0,31.2],[-1.3,36.8],[6.5,3.4],[-26.2,28.0],[19.4,-99.1],[-23.5,-46.6],[55.8,37.6],[39.9,116.4],[37.6,126.9]];
+    var cityPos=[]; cityList.forEach(function(c){ var v=latLon(c[0],c[1],R*1.012); cityPos.push(v.x,v.y,v.z); });
+    var cityGeo=new THREE.BufferGeometry(); cityGeo.setAttribute('position', new THREE.Float32BufferAttribute(cityPos,3));
+    var cityMat=new THREE.PointsMaterial({size:0.026, map:sprite, color:0xffc978, transparent:true, opacity:0, depthWrite:false, blending:THREE.AdditiveBlending});
+    globe.add(new THREE.Points(cityGeo, cityMat));
+
+    /* graticule — subtle */
+    var gratMat=new THREE.LineBasicMaterial({color:0xd9a441, transparent:true, opacity:0.07});
+    for(var la=-60; la<=60; la+=20){ var pts=[]; for(var lo=0; lo<=360; lo+=4){ pts.push(latLon(la, lo-180, R*1.002)); } globe.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), gratMat)); }
+    for(var lo2=0; lo2<360; lo2+=20){ var pts2=[]; for(var la2=-90; la2<=90; la2+=4){ pts2.push(latLon(la2, lo2-180, R*1.002)); } globe.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts2), gratMat)); }
+
+    /* markers + trade arcs (intro ke saath light up) */
+    var india = latLon(21,78,R);
+    var dests=[ {lat:25,lon:55}, {lat:50,lon:10}, {lat:38,lon:-97}, {lat:-1,lon:38}, {lat:8,lon:102} ];
+    function addMarker(v, size, color){ var m=new THREE.Mesh(new THREE.SphereGeometry(size,14,14), new THREE.MeshBasicMaterial({color:color})); m.position.copy(v.clone().multiplyScalar(1.02)); globe.add(m); return m; }
+    var indiaMarker = addMarker(india, 0.036, 0xffd76a);
+    dests.forEach(function(d){ addMarker(latLon(d.lat,d.lon,R), 0.024, 0xffffff); });
+    var halo=new THREE.Mesh(new THREE.SphereGeometry(0.085,16,16), new THREE.MeshBasicMaterial({color:0xd9a441, transparent:true, opacity:0.26, depthWrite:false})); halo.position.copy(india.clone().multiplyScalar(1.02)); globe.add(halo);
+
+    var arcMats=[]; var pulses=[];
+    dests.forEach(function(d, idx){
+      var end=latLon(d.lat,d.lon,R);
+      var dist=india.distanceTo(end);
+      var mid=india.clone().add(end).multiplyScalar(0.5).normalize().multiplyScalar(R + dist*0.38);
+      var curve=new THREE.QuadraticBezierCurve3(india.clone().multiplyScalar(1.01), mid, end.clone().multiplyScalar(1.01));
+      var m=new THREE.MeshBasicMaterial({color:0xe8bc62, transparent:true, opacity:0});
+      arcMats.push(m);
+      globe.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 64, 0.0062, 6, false), m));
+      var pulse=new THREE.Mesh(new THREE.SphereGeometry(0.03,10,10), new THREE.MeshBasicMaterial({color:0xfff1b8, transparent:true, opacity:0}));
+      globe.add(pulse); pulses.push({mesh:pulse, curve:curve, offset:idx/dests.length, speed:0.13+idx*0.014});
+    });
+
+    /* ---- Container ship — primitives se bana, asli shipping lanes par ---- */
+    var shipMats=[];
+    function shipMat(color){ var m=new THREE.MeshStandardMaterial({color:color, roughness:0.6, metalness:0.25, transparent:true}); shipMats.push(m); return m; }
+    var ship = new THREE.Group();
+    var hull = new THREE.Mesh(new THREE.BoxGeometry(0.052,0.03,0.26), shipMat(0x8c3a26)); hull.position.y=0.002; ship.add(hull);
+    var hullTop = new THREE.Mesh(new THREE.BoxGeometry(0.056,0.008,0.26), shipMat(0x2b3a35)); hullTop.position.y=0.02; ship.add(hullTop);
+    var bow = new THREE.Mesh(new THREE.CylinderGeometry(0.001,0.027,0.07,4,1), shipMat(0x8c3a26)); bow.rotation.x=Math.PI/2; bow.rotation.y=Math.PI/4; bow.position.set(0,0.002,0.163); ship.add(bow);
+    var contCols=[0x14665a,0xb8862b,0x2f6db3,0xa03d2d,0x14665a,0xc7cdd1];
+    for(var ci=0; ci<5; ci++){
+      var cz = 0.088 - ci*0.045;
+      var box=new THREE.Mesh(new THREE.BoxGeometry(0.042,0.024,0.04), shipMat(contCols[ci]));
+      box.position.set(0, 0.037, cz); ship.add(box);
+      var box2=new THREE.Mesh(new THREE.BoxGeometry(0.042,0.024,0.04), shipMat(contCols[(ci+3)%6]));
+      box2.position.set(0, 0.061, cz); ship.add(box2);
+    }
+    var bridge=new THREE.Mesh(new THREE.BoxGeometry(0.046,0.05,0.03), shipMat(0xf0ead8)); bridge.position.set(0,0.046,-0.104); ship.add(bridge);
+    var winBand=new THREE.Mesh(new THREE.BoxGeometry(0.048,0.012,0.032), shipMat(0x22332e)); winBand.position.set(0,0.064,-0.104); ship.add(winBand);
+    var funnel=new THREE.Mesh(new THREE.BoxGeometry(0.016,0.024,0.016), shipMat(0xb8862b)); funnel.position.set(0,0.056,-0.126); ship.add(funnel);
+    var foamMat=new THREE.SpriteMaterial({map:sprite, color:0xdff3ec, transparent:true, opacity:0.55, depthWrite:false});
+    var foam=new THREE.Sprite(foamMat); foam.scale.set(0.16,0.06,1); foam.position.set(0,-0.008,-0.15); ship.add(foam);
+    ship.scale.setScalar(1.3);
+    ship.visible=false; globe.add(ship);
+
+    function seaCurve(coords){
+      var pts=coords.map(function(c){ return latLon(c[0],c[1],R*1.012); });
+      return new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.15);
+    }
+    var shipRoutes=[
+      { curve: seaCurve([[19,73],[21,66],[23,60],[25,56.5],[25.2,55.1]]), dur: 10000, label:'Nhava Sheva \u2192 Jebel Ali, UAE' },
+      { curve: seaCurve([[19,73],[16,64],[12,48],[13,43],[20,39],[27,35],[31,32],[35,21],[36,11],[36,-2],[37,-8],[43,-10],[49,-4],[51,2],[51.9,4.5]]), dur: 24000, label:'Nhava Sheva \u2192 Rotterdam, Europe' }
+    ];
+    shipRoutes.forEach(function(r){
+      var lg=new THREE.BufferGeometry().setFromPoints(r.curve.getPoints(120));
+      var lm=new THREE.LineDashedMaterial({color:0x9fd8c3, transparent:true, opacity:0, dashSize:0.035, gapSize:0.028});
+      var line=new THREE.Line(lg, lm); line.computeLineDistances(); globe.add(line); arcMats.push(lm);
+    });
+    /* wake trail */
+    var WAKE_N = isMobile ? 16 : 26;
+    var wakePts=[]; var wakeGeo=new THREE.BufferGeometry();
+    var wakeLine=new THREE.Line(wakeGeo, new THREE.LineBasicMaterial({color:0xdff3ec, transparent:true, opacity:0.5}));
+    wakeLine.frustumCulled=false; globe.add(wakeLine);
+    var lastWake=null, lastWakeAt=0;
+    var shipState={ route:0, start:performance.now()+600, dwellUntil:0 };
+    function setShipRoute(idx){
+      shipState.route=idx; shipState.start=performance.now(); wakePts=[]; lastWake=null;
+      if(shipStatus) shipStatus.innerHTML='<b></b> Container ship \u00B7 ' + shipRoutes[idx].label;
+    }
+
+    /* starfield — halka */
+    var starCount=isMobile?140:260; var sPos=[];
+    for(var s=0;s<starCount;s++){ var sr=3.6+Math.random()*4.5, st=Math.random()*Math.PI*2, sp=Math.acos(2*Math.random()-1); sPos.push(sr*Math.sin(sp)*Math.cos(st), sr*Math.cos(sp)*0.7, sr*Math.sin(sp)*Math.sin(st)-1.5); }
+    var sGeo=new THREE.BufferGeometry(); sGeo.setAttribute('position', new THREE.Float32BufferAttribute(sPos,3));
+    var stars=new THREE.Points(sGeo, new THREE.PointsMaterial({size:0.05, map:sprite, color:0xf5d98a, transparent:true, opacity:0.7, depthWrite:false}));
+    scene.add(stars);
+
+    /* Earth texture — load immediately, day side only: the visible hemisphere is always lit.
+       The still under the canvas shows the identical view from first paint; the live
+       globe crossfades in over it only once the real texture is on the sphere. */
+    var texReady=false, liveFrames=0;
+    function revealGlobe(){ if(shell && !shell.classList.contains('live')) shell.classList.add('live'); }
+    new THREE.TextureLoader().load('assets/a0.webp', function(tex){
+      try{ tex.colorSpace=THREE.SRGBColorSpace; }catch(e){}
+      tex.anisotropy=4;
+      earthMat.map=tex; earthMat.color.set(0xffffff); earthMat.needsUpdate=true;
+      texReady=true;
+      if(shell) shell.classList.remove('globe-failed');
+      /* .live is added in animate() only after several textured frames have rendered,
+         so the still underneath is never faded out for an empty canvas. */
+    }, undefined, function(){ if(shell) shell.classList.add('globe-failed'); });
+    setTimeout(function(){ if(!texReady && shell) shell.classList.add('globe-failed'); }, 6000); /* slow texture: keep the still, never a blue disc */
+    var BASE_RY = 2.85, BASE_RX = 0.32;
+    globe.rotation.y = BASE_RY; globe.rotation.x = BASE_RX;
+
+    /* Zoom intro — skippable, content kabhi block nahi hota */
+    var introDone = reduced, introStart = performance.now(), INTRO_MS = 1900;
+    function skipIntro(){ if(!introDone){ introDone=true; camera.position.set(0,CAM_END.y,CAM_END.z); camera.lookAt(0,0,0); } }
+    window.addEventListener('wheel', skipIntro, {passive:true});
+    window.addEventListener('touchmove', skipIntro, {passive:true});
+    window.addEventListener('scroll', function(){ if(window.scrollY>40) skipIntro(); }, {passive:true});
+
+    /* Drag interaction */
+    var dragging=false, px=0, py=0, dragRX=0, dragRY=0, mouseRX=0, mouseRY=0;
+    function onDown(e){ skipIntro(); dragging=true; px=e.clientX; py=e.clientY; }
+    function onMove(e){ if(!dragging) return; var dx=e.clientX-px, dy=e.clientY-py; px=e.clientX; py=e.clientY; dragRY+=dx*0.007; dragRX+=dy*0.004; dragRX=Math.max(-0.7,Math.min(0.7,dragRX)); }
+    function onUp(){ dragging=false; }
+    canvas.addEventListener('pointerdown', onDown); window.addEventListener('pointermove', onMove); window.addEventListener('pointerup', onUp);
+    if(hero && finePointer && !reduced){ hero.addEventListener('mousemove', function(e){ var r=hero.getBoundingClientRect(); mouseRY=((e.clientX-r.left)/r.width-.5)*0.22; mouseRX=((e.clientY-r.top)/r.height-.5)*-0.14; }); }
+
+    canvas.addEventListener('webglcontextlost', function(e){ e.preventDefault(); if(shell){ shell.classList.remove('live'); shell.classList.add('globe-failed'); } });
+    var resizeQueued=false;
+    function resize(){ if(!wrap) return; var w=wrap.clientWidth||320, h=wrap.clientHeight||320; renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix(); }
+    resize();
+    window.addEventListener('resize', function(){ if(!resizeQueued){ resizeQueued=true; requestAnimationFrame(function(){ resize(); resizeQueued=false; }); } });
+
+    var visible=true, tabHidden=false;
+    if('IntersectionObserver' in window){ new IntersectionObserver(function(es){ visible=es[0].isIntersecting; },{threshold:0.02}).observe(canvas); }
+    document.addEventListener('visibilitychange', function(){ tabHidden=document.hidden; });
+
+    var startTime=performance.now();
+    var _sv=new THREE.Vector3(), _st=new THREE.Vector3(), _su=new THREE.Vector3(), _m4=new THREE.Matrix4(), _ambC=new THREE.Color(1,1,1);
+    function animate(){
+      requestAnimationFrame(animate);
+      if(!visible || tabHidden) return;
+      try{
+        var now=performance.now();
+        var t=(now-startTime)/1000;
+        /* intro zoom */
+        var reveal = introDone ? 1 : 0;
+        if(!introDone){
+          var p=Math.min((now-introStart)/INTRO_MS, 1);
+          var e=1-Math.pow(1-p,3);
+          camera.position.z = CAM_START.z + (CAM_END.z-CAM_START.z)*e;
+          camera.position.y = CAM_START.y + (CAM_END.y-CAM_START.y)*e;
+          camera.lookAt(0,0,0);
+          reveal = Math.max(0, Math.min((p-0.5)/0.5, 1)); reveal = reveal*reveal*(3-2*reveal);
+          if(p>=1) introDone=true;
+        }
+        var swayY = reduced ? 0 : Math.sin(t*0.07)*0.26;
+        var wantY = BASE_RY + swayY + dragRY + mouseRY;
+        var wantX = BASE_RX + dragRX + mouseRX;
+        globe.rotation.y += (wantY - globe.rotation.y)*0.06;
+        globe.rotation.x += (wantX - globe.rotation.x)*0.06;
+        stars.rotation.y = t*0.008;
+        halo.scale.setScalar(1 + Math.sin(t*2.4)*0.26);
+        indiaMarker.scale.setScalar(1 + Math.sin(t*2.4)*0.16);
+        /* arcs light up after zoom */
+        arcMats.forEach(function(m, i){ m.opacity = (i<arcMats.length-2 ? 0.95 : 0.55) * reveal; });
+        pulses.forEach(function(pu){ pu.mesh.material.opacity = reveal; if(reveal>0.4){ var u=(t*pu.speed + pu.offset)%1; pu.mesh.position.copy(pu.curve.getPoint(u)); pu.mesh.scale.setScalar(0.7+Math.sin(u*Math.PI)*0.9); } });
+        /* IST ambience — earth tint + night-lights follow India time */
+        var ambS = window.VG_AMB;
+        if(ambS && cityMat){ var targetOp = ambS.nightFactor*0.95; cityMat.opacity += (targetOp-cityMat.opacity)*0.04; if(texReady){ _ambC.setRGB(ambS.tint[0],ambS.tint[1],ambS.tint[2]); earthMat.color.lerp(_ambC, 0.03); } }
+        /* texture in — surface dots settle back once the real Earth is on */
+        if(shell && shell.classList.contains('live') && dotsMat.opacity > 0.22){ dotsMat.opacity = Math.max(0.22, dotsMat.opacity - 0.012); }
+        /* ship sailing — sail, dwell at port, next route */
+        if(reduced || now < shipState.start){ ship.visible=false; }
+        else {
+          var route=shipRoutes[shipState.route];
+          var elapsed=now - shipState.start;
+          if(elapsed > route.dur + 1400){ setShipRoute((shipState.route+1)%shipRoutes.length); }
+          else if(elapsed > route.dur){ ship.visible=false; if(wakePts.length){ wakePts.pop(); wakeGeo.setFromPoints(wakePts); } }
+          else {
+            var su=elapsed/route.dur;
+            ship.visible = reveal > 0.3;
+            var fadeEdge = Math.max(Math.min(su*7, (1-su)*7, 1), 0);
+            shipMats.forEach(function(m){ m.opacity = fadeEdge * reveal; });
+            foamMat.opacity = 0.55 * fadeEdge * reveal;
+            route.curve.getPointAt(su, _sv);
+            route.curve.getTangentAt(su, _st);
+            ship.position.copy(_sv).multiplyScalar(1.012);
+            _su.copy(_sv).normalize();
+            _st.add(_sv);
+            _m4.lookAt(_st, _sv, _su);
+            ship.quaternion.setFromRotationMatrix(_m4);
+            ship.rotateX(-0.04 + Math.sin(t*2.1)*0.012);
+            if(now - lastWakeAt > 42){
+              lastWakeAt = now;
+              var stern = _sv.clone().multiplyScalar(1.008);
+              if(!lastWake || lastWake.distanceTo(stern) > 0.004){
+                wakePts.unshift(stern); lastWake = stern;
+                if(wakePts.length > WAKE_N) wakePts.pop();
+                wakeGeo.setFromPoints(wakePts);
+              }
+            }
+          }
+        }
+        atmo.rotation.y = -t*0.01;
+        renderer.render(scene,camera);
+        if(texReady && liveFrames<8){ liveFrames++; if(liveFrames===6) revealGlobe(); }
+      }catch(err){}
+    }
+    animate();
+  }catch(err){ if(shell){ shell.classList.add('globe-failed'); } }
+})();
+</script>
+<script>
+(function(){
+  "use strict";
+  var amb = window.VG_AMB || window.VG_computeAmbience();
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /* ---- Live India clock chip — time text and phase label come from the SAME
+     VG_AMB snapshot that also drives data-phase (CSS globe tint) and the WebGL
+     tint/night-lights, so the three can never disagree. ---- */
+  var timeEl = document.getElementById('istTime'), phaseEl = document.getElementById('istPhase');
+  function tickClock(){
+    if(timeEl && amb.timeStr) timeEl.textContent = amb.timeStr;
+    if(phaseEl) phaseEl.textContent = amb.phaseLabel + ' in India';
+  }
+  tickClock();
+  setInterval(function(){ amb = window.VG_computeAmbience(); tickClock(); }, 20000);
+  /* ---- Festival chip ---- */
+  var ICONS = {
+    star:'<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5 14.6 9 21.5 9.7 16.3 14.2 17.9 21 12 17.3 6.1 21 7.7 14.2 2.5 9.7 9.4 9Z"/></svg>',
+    spark:'<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c.9 5.8 2.4 7.9 9 9-6.6 1.1-8.1 3.2-9 9-.9-5.8-2.4-7.9-9-9 6.6-1.1 8.1-3.2 9-9Z"/></svg>',
+    diya:'<svg width="17" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3.5c1.6 2 .8 3.4 0 4.6-.8-1.2-1.6-2.6 0-4.6Z" fill="currentColor" stroke="none"/><path d="M4 13.5h16c-.8 3.4-3.8 5.5-8 5.5s-7.2-2.1-8-5.5Z"/></svg>',
+    crescent:'<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.6 14.5A8.8 8.8 0 1 1 9.5 3.4a7.2 7.2 0 1 0 11.1 11.1Z"/></svg>',
+    kite:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 19 10 12 17 5 10Z"/><path d="M12 17c0 2-1.5 2.6-1.5 4"/></svg>',
+    dots:'<svg width="16" height="15" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="8" r="3.2" fill="#e86a92"/><circle cx="12.5" cy="15" r="3.2" fill="#7fc96b"/><circle cx="18" cy="7" r="3.2" fill="#f2c14e"/></svg>',
+    tri:'<svg width="16" height="15" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="4" rx="2" fill="#f39c2c"/><rect x="3" y="10.5" width="18" height="4" rx="2" fill="#f3efe3"/><rect x="3" y="16" width="18" height="4" rx="2" fill="#2e9e5b"/></svg>',
+    petal:'<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="2.4"/><ellipse cx="12" cy="5.6" rx="2.1" ry="3"/><ellipse cx="12" cy="18.4" rx="2.1" ry="3"/><ellipse cx="5.6" cy="12" rx="3" ry="2.1"/><ellipse cx="18.4" cy="12" rx="3" ry="2.1"/></svg>',
+    rakhi:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/></svg>',
+    flame:'<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.8c2.8 3.4 5.6 6.3 5.6 10.4a5.6 5.6 0 1 1-11.2 0C6.4 9.1 9.2 6.2 12 2.8Z"/></svg>'
+  };
+  var chip = document.getElementById('festChip');
+  if(chip && amb.festival){
+    document.getElementById('festIcon').innerHTML = ICONS[amb.festival.icon] || ICONS.spark;
+    document.getElementById('festName').textContent = amb.festival.name;
+    chip.hidden = false;
+  }
+  /* ---- Hero particles: snow / sparkle / diya glow / holi dust ----
+     Sprite-based (pre-rendered radial gradients, drawn with drawImage) so each
+     festival reads clearly at a glance while staying cheap: <=130 sprites,
+     DPR capped, paused off-screen. Festival id selects the palette. */
+  var cv = document.getElementById('fxCanvas'), hero = document.getElementById('hero3d');
+  if(!cv || !hero || !amb.fx) return;
+  var ctx = cv.getContext('2d'); if(!ctx) return;
+  var festId = amb.festival ? amb.festival.id : '';
+  function sprite(size, stops){
+    var c = document.createElement('canvas'); c.width = c.height = size;
+    var g = c.getContext('2d');
+    var grad = g.createRadialGradient(size/2,size/2,0,size/2,size/2,size/2);
+    stops.forEach(function(s){ grad.addColorStop(s[0], s[1]); });
+    g.fillStyle = grad; g.fillRect(0,0,size,size);
+    return c;
+  }
+  var SPR = {
+    softWhite: sprite(64, [[0,'rgba(255,255,255,1)'],[0.35,'rgba(255,255,255,.85)'],[1,'rgba(255,255,255,0)']]),
+    glowWarm: sprite(128, [[0,'rgba(255,214,130,1)'],[0.25,'rgba(255,170,70,.55)'],[0.6,'rgba(255,130,40,.18)'],[1,'rgba(255,120,30,0)']]),
+    dustPink: sprite(128, [[0,'rgba(232,106,146,.9)'],[1,'rgba(232,106,146,0)']]),
+    dustGreen: sprite(128, [[0,'rgba(127,201,107,.9)'],[1,'rgba(127,201,107,0)']]),
+    dustYellow: sprite(128, [[0,'rgba(242,193,78,.9)'],[1,'rgba(242,193,78,0)']]),
+    dustBlue: sprite(128, [[0,'rgba(106,168,232,.9)'],[1,'rgba(106,168,232,0)']])
+  };
+  var DUST_SPR = [SPR.dustPink, SPR.dustGreen, SPR.dustYellow, SPR.dustBlue];
+  var DUST_RGB = ['232,106,146','127,201,107','242,193,78','106,168,232'];
+  var W=0, H=0, parts=[], running=true, rafId=null;
+  function make(){
+    var p = { x:Math.random()*W, y:Math.random()*H, a:0.4+Math.random()*0.5, ph:Math.random()*Math.PI*2, kind:'dot', ci:(Math.random()*4)|0 };
+    if(amb.fx==='snow'){ p.kind='snow'; p.r=1.3+Math.random()*2.3; p.vy=0.38+Math.random()*0.65; p.vx=(Math.random()-0.5)*0.22; p.a=0.55+Math.random()*0.45; }
+    else if(amb.fx==='sparkle'){ p.kind='star'; p.r=5+Math.random()*8; p.vy=-(0.05+Math.random()*0.17); p.vx=(Math.random()-0.5)*0.1; p.rot=Math.random()*Math.PI; p.silver = festId==='eid' && Math.random()<0.55; }
+    else if(amb.fx==='glow'){ p.kind='glow'; p.r=15+Math.random()*26; p.y=H*0.22+Math.random()*H*0.78; p.vy=-(0.06+Math.random()*0.2); p.vx=(Math.random()-0.5)*0.12; p.a=0.5+Math.random()*0.5; }
+    else { /* dust: mix of big soft clouds and small bright specks */
+      if(Math.random()<0.38){ p.kind='cloud'; p.r=34+Math.random()*62; p.vy=-(0.02+Math.random()*0.07); p.vx=(Math.random()-0.5)*0.08; p.a=0.35+Math.random()*0.4; }
+      else { p.kind='speck'; p.r=1.8+Math.random()*2.8; p.vy=-(0.06+Math.random()*0.2); p.vx=(Math.random()-0.5)*0.16; p.a=0.5+Math.random()*0.5; }
+    }
+    return p;
+  }
+  function count(){
+    if(amb.fx==='snow') return W<640?68:124;
+    if(amb.fx==='glow') return W<640?30:46;
+    if(amb.fx==='dust') return W<640?44:72;
+    return W<640?28:44; /* sparkle */
+  }
+  function resize(){
+    var r = hero.getBoundingClientRect(); W = Math.max(280, r.width); H = Math.max(280, r.height);
+    var dpr = Math.min(window.devicePixelRatio||1, 1.5);
+    cv.width = W*dpr; cv.height = H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+    parts = []; var n = count(); for(var i=0;i<n;i++) parts.push(make());
+  }
+  function drawStar(p, alpha){
+    var r = p.r, gold = !p.silver;
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+    ctx.beginPath();
+    ctx.moveTo(0,-r); ctx.quadraticCurveTo(r*0.14,-r*0.14, r,0); ctx.quadraticCurveTo(r*0.14,r*0.14, 0,r);
+    ctx.quadraticCurveTo(-r*0.14,r*0.14, -r,0); ctx.quadraticCurveTo(-r*0.14,-r*0.14, 0,-r);
+    ctx.closePath();
+    ctx.fillStyle = gold ? 'rgba(245,217,138,'+alpha+')' : 'rgba(233,238,247,'+alpha+')';
+    ctx.fill(); ctx.restore();
+  }
+  function drawP(p, t, still){
+    var tw = still ? 0.85 : 0.6 + 0.4*Math.sin(t/680 + p.ph);
+    if(p.kind==='snow'){
+      var s = p.r*3.4;
+      ctx.globalAlpha = p.a*0.30; ctx.drawImage(SPR.softWhite, p.x-s/2, p.y-s/2, s, s);
+      ctx.globalAlpha = p.a; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fillStyle = '#ffffff'; ctx.fill();
+      ctx.globalAlpha = 1;
+    } else if(p.kind==='star'){
+      drawStar(p, Math.max(0.12, p.a*tw));
+    } else if(p.kind==='glow'){
+      var s2 = p.r*3.2, al = p.a*(0.55+0.45*tw);
+      ctx.globalAlpha = al*0.85; ctx.drawImage(SPR.glowWarm, p.x-s2/2, p.y-s2/2, s2, s2);
+      ctx.globalAlpha = Math.min(1, al+0.25); ctx.beginPath(); ctx.arc(p.x, p.y, 1.6+p.r*0.07, 0, 6.283); ctx.fillStyle = '#ffd98a'; ctx.fill();
+      ctx.globalAlpha = 1;
+    } else if(p.kind==='cloud'){
+      var s3 = p.r*2.4;
+      ctx.globalAlpha = p.a*0.30; ctx.drawImage(DUST_SPR[p.ci], p.x-s3/2, p.y-s3/2, s3, s3);
+      ctx.globalAlpha = 1;
+    } else { /* speck */
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283);
+      ctx.fillStyle = 'rgba('+DUST_RGB[p.ci]+','+(p.a*tw)+')'; ctx.fill();
+    }
+  }
+  function drawStatic(){ ctx.clearRect(0,0,W,H); parts.forEach(function(p){ drawP(p, 0, true); }); }
+  function frame(t){
+    if(!running){ rafId=null; return; }
+    ctx.clearRect(0,0,W,H);
+    for(var i=0;i<parts.length;i++){
+      var p = parts[i];
+      p.x += (p.vx||0) + Math.sin(t/1700 + p.ph)*0.16; p.y += (p.vy||0);
+      if(p.kind==='star') p.rot += 0.0035;
+      if(p.y > H+10){ p.y = -10; p.x = Math.random()*W; } if(p.y < -12){ p.y = H+10; p.x = Math.random()*W; }
+      if(p.x > W+10) p.x = -10; if(p.x < -10) p.x = W+10;
+      drawP(p, t, false);
+    }
+    rafId = requestAnimationFrame(frame);
+  }
+  resize();
+  window.addEventListener('resize', function(){ resize(); if(reduced) drawStatic(); });
+  if(reduced){ drawStatic(); return; }
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(es){
+      var vis = es[0].isIntersecting && !document.hidden;
+      if(vis && !rafId){ running = true; rafId = requestAnimationFrame(frame); }
+      else if(!vis){ running = false; }
+    },{threshold:0.02}).observe(hero);
+  } else { rafId = requestAnimationFrame(frame); }
+  document.addEventListener('visibilitychange', function(){
+    if(document.hidden){ running = false; }
+    else if(!rafId){ running = true; rafId = requestAnimationFrame(frame); }
+  });
+})();
+</script>
+</body>
+</html>
