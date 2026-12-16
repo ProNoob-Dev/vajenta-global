@@ -1,6 +1,6 @@
 # Vajenta Global
 
-Website for **Vajenta Global**, a founder-led Indian export house (spices, basmati rice, textiles, handicrafts).
+Website for **Vajenta Global**, a founder-led Indian export house (spices, basmati rice, textiles, handicrafts) that also provides technology services (AI agents & automation, LLM/RAG chatbots, web applications, APIs & integrations).
 
 Live site: https://vajenta-global.pages.dev/
 
@@ -13,9 +13,10 @@ Live site: https://vajenta-global.pages.dev/
   - Preview any theme with `?festival=christmas` (diwali, holi, eid, newyear, independence, republic, sankranti, ganesh, navratri, onam, rakhi)
   - Preview time-of-day lighting with `?time=morning|day|evening|night`
 - Product category cards that expand in place with specs, packing and MOQ; spec numbers count up on scroll; floating spec tags on photos
+- Technology Services section in the same deep-green/gold theme: AI agent network (glowing 3D node graph), hologram dashboard (animated charts, chat and code), and a scroll-story device that rotates through service screens; tech enquiries go through the same Web3Forms form
 - Enquiry form emails submissions to vejantaglobal@gmail.com via Web3Forms (the access key in the page is public by design — it can only deliver mail to that inbox), with a WhatsApp enquiry fallback
 - Honest positioning: registrations shown by real status (IEC/GST in progress, APEDA/FSSAI/MSME planned), no inflated claims
-- Zero emoji, responsive on mobile/tablet/desktop, fast load (index.html ~115 KB, assets split under `/assets/`)
+- Zero emoji, responsive on mobile/tablet/desktop, fast load (index.html ~148 KB, assets split under `/assets/`)
 
 ## Structure
 
