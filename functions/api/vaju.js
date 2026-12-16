@@ -1,4 +1,6 @@
 // Vaju chat backend — NVIDIA key stays server-side in Cloudflare secret NVIDIA_API_KEY.
+// Streams tokens straight through so the visitor sees the reply forming
+// instead of staring at typing dots until the whole answer is ready.
 export async function onRequestPost({ request, env }) {
   if (!env.NVIDIA_API_KEY) {
     return Response.json({ error: "not_configured" }, { status: 503 });
@@ -12,32 +14,42 @@ export async function onRequestPost({ request, env }) {
   }
   if (!message) return Response.json({ error: "empty" }, { status: 400 });
 
-  const res = await fetch("https://integrate.api.nvidia.com/v1/chat/completions", {
-    method: "POST",
+  let res;
+  try {
+    res = await fetch("https://integrate.api.nvidia.com/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${env.NVIDIA_API_KEY}`,
+        "Content-Type": "application/json",
+        Accept: "text/event-stream",
+      },
+      body: JSON.stringify({
+        model: "thinkingmachines/inkling-2-small",
+        messages: [
+          {
+            role: "system",
+            content:
+              "You are Vaju, friendly assistant of Vajenta Global (websites, smart chatbots, business automation, software connections; also exports from India). Reply in simple Hinglish-friendly words, max 45 words. Never invent prices; for price say the team confirms on WhatsApp +91 88302 85258.",
+          },
+          { role: "user", content: message },
+        ],
+        temperature: 0.5,
+        max_tokens: 160,
+        stream: true,
+        reasoning_effort: "low",
+      }),
+      signal: AbortSignal.timeout(30000),
+    });
+  } catch {
+    return Response.json({ error: "upstream_timeout" }, { status: 502 });
+  }
+  if (!res.ok || !res.body) {
+    return Response.json({ error: "upstream" }, { status: 502 });
+  }
+  return new Response(res.body, {
     headers: {
-      Authorization: `Bearer ${env.NVIDIA_API_KEY}`,
-      "Content-Type": "application/json",
-      Accept: "application/json",
+      "Content-Type": "text/event-stream; charset=utf-8",
+      "Cache-Control": "no-store",
     },
-    body: JSON.stringify({
-      model: "thinkingmachines/inkling-2-small",
-      messages: [
-        {
-          role: "system",
-          content:
-            "You are Vaju, the friendly smart assistant of Vajenta Global, a technology services company (websites & web applications, smart chatbots, business automation, software connections) that also exports from India. Reply in simple words, short (2-3 lines), Hinglish-friendly. Never invent prices or promises; for price say the team will confirm on WhatsApp +91 88302 85258. Guide visitors to the enquiry form or WhatsApp.",
-        },
-        { role: "user", content: message },
-      ],
-      temperature: 0.7,
-      max_tokens: 200,
-      stream: false,
-      reasoning_effort: "low",
-    }),
   });
-  if (!res.ok) return Response.json({ error: "upstream" }, { status: 502 });
-  const data = await res.json();
-  const reply = data?.choices?.[0]?.message?.content?.trim();
-  if (!reply) return Response.json({ error: "empty_reply" }, { status: 502 });
-  return Response.json({ reply });
 }
