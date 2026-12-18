@@ -986,6 +986,7 @@ footer a:hover{text-decoration:underline}
 @media(max-width:900px){.vaju-hero{grid-template-columns:1fr;gap:.6rem;margin-top:2.6rem}.vj-copy{order:1}.vj-stage{order:2;margin-top:.4rem}.vj-talk{margin-inline:auto}.vj-copy{text-align:center}.vj-tag,.vj-sub{margin-inline:auto}.vj-hints{justify-content:center}}
 @media(max-width:380px){.vj-robot{transform:scale(.88)}}
 @media(prefers-reduced-motion:reduce){.vj-ring,.vj-float,.vj-eye,.vj-core,.vj-shadow,.vj-typing i{animation:none!important}}
+.journey{min-height:340vh}.journey .wrap{position:sticky;top:0;padding-top:5.5rem;padding-bottom:2rem}@media(max-width:860px){.journey{min-height:300vh}.journey .wrap{padding-top:4.5rem}}
 </style>
 </head>
 <body>
@@ -1106,10 +1107,10 @@ footer a:hover{text-decoration:underline}
       <div class="journey-grid">
         <div class="journey-stage" id="journeyStage">
           <video class="jv-ship" id="shipVideo" muted playsinline preload="none" poster="assets/ship-poster.jpg" aria-label="A container ship carrying Vajenta Global cargo across the sea, seen from above as the view pulls back">
-            <source src="assets/ship-zoomout.mp4" type="video/mp4" />
+            <source src="assets/ship-scrub.mp4" type="video/mp4" />
           </video>
           <video class="jv-plane" id="planeVideo" muted playsinline preload="none" poster="assets/plane-poster.jpg" aria-label="A cargo plane flying through golden clouds">
-            <source src="assets/plane-clouds.mp4" type="video/mp4" />
+            <source src="assets/plane-scrub.mp4" type="video/mp4" />
           </video>
           <span class="journey-badge" id="journeyBadge"><i></i><span id="journeyBadgeText">By sea · Container ship</span></span>
           <div class="journey-close" id="journeyClose" aria-hidden="true">
@@ -2938,123 +2939,34 @@ footer a:hover{text-decoration:underline}
 })();
 </script>
 <script>
-/* JOURNEY — autoplay sequence: ship film with timed steps, then plane film
-   vanishing into the clouds, then the closing line. Plays only while the
-   section is on screen (IntersectionObserver play/pause), never scroll-scrubbed.
-   Reduced motion: no autoplay — posters stay, every step shown, closing line up. */
+/* JOURNEY scroll-scrub with preload: all-intra videos, fully buffered before scrub */
 (function(){
-  "use strict";
-  var section = document.getElementById('journey');
-  var stage = document.getElementById('journeyStage');
-  var ship = document.getElementById('shipVideo');
-  var plane = document.getElementById('planeVideo');
-  if(!section || !stage || !ship || !plane) return;
-  var badgeText = document.getElementById('journeyBadgeText');
-  var progress = document.getElementById('journeyProgress');
-  var replayBtn = document.getElementById('journeyReplay');
-  var steps = Array.prototype.slice.call(section.querySelectorAll('.jstep'));
-  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var STEP_TIMES = [0.6, 3.1, 5.6, 8.1]; /* seconds into the ship film */
-  var phase = 'ship'; /* ship -> plane -> done */
-  var inView = false;
-
-  ship.muted = true; plane.muted = true;
-
-  function setProgress(frac){
-    if(progress) progress.style.transform = 'scaleX(' + Math.min(1, Math.max(0, frac)).toFixed(3) + ')';
-  }
-  function markSteps(upto){
-    steps.forEach(function(li, i){
-      li.classList.toggle('is-on', i <= upto);
-      li.classList.toggle('is-active', i === upto && phase === 'ship');
-      li.classList.toggle('is-done', i < upto || phase !== 'ship');
-    });
-  }
-  function finish(){
-    phase = 'done';
-    markSteps(steps.length - 1);
-    setProgress(1);
-    stage.classList.add('is-ended');
-    var close = document.getElementById('journeyClose');
-    if(close) close.setAttribute('aria-hidden','false');
-    if(replayBtn) replayBtn.hidden = false;
-  }
-  function startPlane(){
-    if(phase !== 'ship') return;
-    phase = 'plane';
-    markSteps(steps.length - 1);
-    if(badgeText) badgeText.textContent = 'By air · Cargo plane';
-    plane.classList.add('is-on');
-    var p = plane.play(); if(p && p.catch) p.catch(function(){});
-  }
-  ship.addEventListener('timeupdate', function(){
-    if(phase !== 'ship') return;
-    var t = ship.currentTime || 0;
-    var upto = -1;
-    for(var i = 0; i < STEP_TIMES.length; i++){ if(t >= STEP_TIMES[i]) upto = i; }
-    markSteps(upto);
-    if(ship.duration) setProgress((t / ship.duration) * 0.72);
-  });
-  ship.addEventListener('ended', startPlane);
-  plane.addEventListener('timeupdate', function(){
-    if(phase !== 'plane') return;
-    if(plane.duration) setProgress(0.72 + (plane.currentTime / plane.duration) * 0.28);
-  });
-  plane.addEventListener('ended', finish);
-
-  function playCurrent(){
-    if(phase === 'done') return;
-    var v = phase === 'plane' ? plane : ship;
-    var p = v.play(); if(p && p.catch) p.catch(function(){});
-  }
-  function pauseBoth(){ ship.pause(); plane.pause(); }
-
-  function restart(){
-    phase = 'ship';
-    stage.classList.remove('is-ended');
-    var close = document.getElementById('journeyClose');
-    if(close) close.setAttribute('aria-hidden','true');
-    if(replayBtn) replayBtn.hidden = true;
-    plane.classList.remove('is-on');
-    if(badgeText) badgeText.textContent = 'By sea · Container ship';
-    try{ plane.pause(); plane.currentTime = 0; ship.currentTime = 0; }catch(e){}
-    markSteps(-1);
-    setProgress(0);
-    if(inView) playCurrent();
-  }
-  if(replayBtn) replayBtn.addEventListener('click', restart);
-
-  if(reduced){
-    /* Static fallback: posters only, all steps lit, closing line shown */
-    steps.forEach(function(li){ li.classList.add('is-on','is-done'); li.classList.remove('is-active'); });
-    stage.classList.add('is-ended');
-    setProgress(1);
-    return;
-  }
-
-  section.classList.add('is-live');
-  markSteps(-1);
-
-  if('IntersectionObserver' in window){
-    /* Preload both films shortly before the section reaches the screen,
-       so playback starts instantly — the hero and first paint never pay for them. */
-    var pre = new IntersectionObserver(function(es){
-      if(!es[0].isIntersecting) return;
-      [ship, plane].forEach(function(v){ v.preload = 'auto'; try{ v.load(); }catch(e){} });
-      pre.disconnect();
-    }, {rootMargin: '900px 0px'});
-    pre.observe(section);
-    var io = new IntersectionObserver(function(es){
-      inView = es[0].isIntersecting;
-      if(inView) playCurrent(); else pauseBoth();
-    }, {threshold: 0.22});
-    io.observe(stage);
-  } else {
-    playCurrent();
-  }
-  document.addEventListener('visibilitychange', function(){
-    if(document.hidden) pauseBoth(); else if(inView) playCurrent();
-  });
+"use strict";
+var section=document.getElementById('journey'),stage=document.getElementById('journeyStage'),ship=document.getElementById('shipVideo'),plane=document.getElementById('planeVideo');
+if(!section||!stage||!ship||!plane)return;
+var steps=[].slice.call(section.querySelectorAll('.journey-steps li'));
+var badge=document.getElementById('journeyBadgeText');
+var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+[ship,plane].forEach(function(v){v.muted=true;v.playsInline=true;v.preload='auto';});
+function mark(n){steps.forEach(function(li,i){li.classList.toggle('is-on',i<=n);li.classList.toggle('is-done',i<n);li.classList.toggle('is-active',i===n);});}
+if(reduced){mark(3);stage.classList.add('is-ended');return;}
+var ready=0;function onReady(){ready++;if(badge)badge.textContent='Loading '+Math.round(ready/2*100)+'%';if(ready>=2&&badge)badge.textContent='Scroll karo';}
+[ship,plane].forEach(function(v){if(v.readyState>=3)onReady();else v.addEventListener('canplaythrough',onReady,{once:true});try{v.load();}catch(e){}});
+var target=0,current=0;
+function progress(){var rect=section.getBoundingClientRect();var total=section.offsetHeight-window.innerHeight;return Math.min(1,Math.max(0,-rect.top/Math.max(1,total)));}
+function apply(p){
+  var shipP=Math.min(1,p/0.58),planeP=Math.min(1,Math.max(0,(p-0.58)/0.42));
+  if(ship.duration)ship.currentTime=shipP*(ship.duration-0.05);
+  if(plane.duration)plane.currentTime=planeP*(plane.duration-0.05);
+  plane.classList.toggle('is-on',p>0.56);
+  mark(p<0.12?-1:p<0.26?0:p<0.40?1:p<0.52?2:3);
+  stage.classList.toggle('is-ended',p>0.97);
+  var bar=section.querySelector('.journey-progress i');if(bar)bar.style.transform='scaleX('+p+')';
+}
+function loop(){target=progress();current+=(target-current)*0.12;if(Math.abs(target-current)<0.0005)current=target;apply(current);requestAnimationFrame(loop);}
+requestAnimationFrame(loop);
+var replay=document.getElementById('journeyReplay');
+if(replay)replay.addEventListener('click',function(){section.scrollIntoView({behavior:'smooth'});});
 })();
 </script></body>
 </html>
