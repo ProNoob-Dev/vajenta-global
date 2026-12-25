@@ -901,6 +901,14 @@ a{color:#c1272d}
 .hero-visual{display:none!important}
 .hero-grid{grid-template-columns:1fr;min-height:auto}
 .hero-copy{padding-right:0;max-width:52rem}
+
+.hero-visual{display:flex!important}
+.hero-grid{grid-template-columns:1.02fr .98fr;min-height:600px}
+.hero-copy{padding-right:2.5rem;max-width:none}
+#globe-wrap{background:transparent!important;box-shadow:none!important;-webkit-mask-image:none;mask-image:none;filter:none}
+.globe-ring{display:none!important}
+.hero-visual::before,.hero-visual::after{display:none!important}
+@media(max-width:900px){.hero-grid{grid-template-columns:1fr;min-height:auto}.hero-copy{padding-right:0}}
 </style>
 </head>
 <body>
