@@ -850,6 +850,35 @@ footer a:hover{text-decoration:underline}
 .toast{position:fixed;left:50%;transform:translate(-50%,20px);bottom:calc(1rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:var(--ink);color:var(--bg);padding:.8rem 1.1rem;border-radius:12px;font-size:.92rem;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:70;max-width:calc(100% - 2rem);text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 </style>
+<style id="light-green-theme">
+:root{--bg:#f7f8ef;--bg2:#eef4e2;--surface:#ffffff;--surface2:#fbfcf6;--ink:#123d22;--ink2:#35523f;--muted:#6a7d6d;--line:#dce5cf;--line2:#c4d4ae;--brand:#14532d;--brand2:#1b7a3d;--gold:#c99a4a;--gold2:#e0b45c}
+body{background:linear-gradient(180deg,#fbfcf4,#f2f6e8)}
+.nav{background:rgba(251,252,244,.96)}
+.hero{background:linear-gradient(120deg,#fbfcf4 0%,#eef6df 55%,#dff0c8 100%);color:#123d22}
+.hero::before{opacity:.25}
+.hero h1{color:#123d22;text-shadow:none}
+.hero h1 em{color:#1b7a3d}
+.hero p.lead{color:#35523f}
+.hero-copy .tag{background:#e7f3d8;border-color:#bcd69b;color:#14532d}
+.btn-gold,.btn-dark{background:#1b7a3d;color:#fff!important}
+.btn-gold:hover,.btn-dark:hover{background:#14532d}
+.btn-tech{background:#fff;border-color:#1b7a3d;color:#14532d}
+.btn-tech:hover{background:#e7f3d8;color:#14532d}
+.hero-facts{border-top-color:#c4d4ae}
+.hero-facts div{border-left-color:#c4d4ae}
+.hero-facts b{color:#14532d}
+.hero-facts span{color:#5c7260}
+.hero-badge{background:#ffffff;border-color:#dce5cf;color:#123d22}
+.hero-badge span{color:#5c7260}
+.dest-tag{background:#14532d}
+h1,h2,h3{color:#123d22}
+.tech{background:linear-gradient(180deg,#f2f6e8,#e7f0d6)!important;color:#123d22}
+.tech h2,.tech h3{color:#123d22}
+.demo-gallery{background:linear-gradient(180deg,#fbfcf4,#eef6df)}
+.demo-card{background:#fff;border-color:#dce5cf;color:#123d22}
+.demo-body p{color:#35523f}
+.demo-link{color:#1b7a3d}
+</style>
 </head>
 <body>
 <div class="scroll-progress" aria-hidden="true"><i id="scrollProgress"></i></div>
